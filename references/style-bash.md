@@ -59,6 +59,11 @@ same shfmt style; content is orchestration calling core helpers and the
 `yunohost` CLI, kept flat and comment-light; comments explain only
 non-obvious ordering.
 
+Helpers version pinning: the loader `helpers/helpers` defaults to
+`YNH_HELPERS_VERSION=1` (v1 helpers). A hook that needs v2.1 helpers must
+export `YNH_HELPERS_VERSION=2.1` before sourcing
+`/usr/share/yunohost/helpers`; regenconf context forces version 2.
+
 ## Ladder for core bash
 
 Reuse before writing: grep `helpers/helpers.v2.1.d/` first — it already

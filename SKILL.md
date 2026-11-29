@@ -66,8 +66,9 @@ breaks; never hand-wrap to match.
 - Raise `YunohostError` / `YunohostValidationError` for user-facing
   failures; the message is an i18n key, not prose.
 - User-facing strings: `m18n.n("some_message_id")` with the string defined
-  in `locales/en.json`, `{placeholder}` interpolation. Never edit other
-  locale files — Weblate owns them.
+  in `locales/en.json`, `{placeholder}` interpolation. Never hand-add
+  translations to other locale files — Weblate owns them (removing keys
+  alongside code changes is fine).
 - Private/internal functions start with `_`. Public action functions are
   `snake_case` and match the CLI action name (`domain_add`, `app_install`,
   `user_create`) — renaming one breaks both CLI and API.
@@ -102,7 +103,10 @@ breaks; never hand-wrap to match.
   - bugfix: `fix-ISSUENUMBER-description-of-fix`
   - issue number optional (bug tracker: YunoHost/issues).
 - PR title starts with `[fix]` or `[enh]`. Draft PR is fine when seeking
-  feedback. After review the branch merges into `unstable`.
+  feedback. After review the PR merges into `dev` — the repo's default
+  branch (the docs' "merged in unstable" is stale: no `unstable` git branch
+  exists; `unstable`/`testing`/`stable` are the apt package channels fed by
+  `dev`).
 - Commit style: `subsystem: Short plain description` — `locales:`,
   `debian:`, `pyproject:`, `maintenance:`, `tools:`, sentence case, short
   plain sentences. Old `[fix]`/`[misc]` bracket tags exist in history; the

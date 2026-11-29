@@ -73,8 +73,11 @@ black bin src doc maintenance tests
 - ALL user-facing strings are keys in `locales/en.json`: snake_case keys,
   `{placeholder}` interpolation, values are full sentences ending in a
   period.
-- Only edit `en.json` (plus optionally your own language if you will
-  translate it); Weblate owns other locales — never hand-edit them.
+- Only edit `en.json`; it is the mandatory source and CI fails on missing
+  keys. Do not hand-add translations to other locales — Weblate
+  (translate.yunohost.org) syncs them (git history: fr.json churn is Weblate
+  bots plus mechanical fixes like sorting/comma repair, not hand-written
+  translations). Removing keys alongside code changes is fine.
 - `m18n` / `m18n.n()` / `m18n.g()` from moulinette for translation and
   pluralization.
 - CI checks missing keys — a PR referencing an undefined key fails.

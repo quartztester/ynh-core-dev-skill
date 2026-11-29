@@ -1,0 +1,131 @@
+---
+name: ynh-dev-skill
+description: Use when developing, reviewing, or contributing code to YunoHost core — Python actions in src/, bash helpers and hooks, the actionsmap, migrations, diagnosers, i18n keys, config panels and form options — or when setting up the Incus + ynh-dev environment for core work, or preparing/reviewing a core PR. Encodes the house coding style YunoHost enforces on generated code. Not for app packaging (*_ynh repos).
+license: AGPL-3.0
+---
+
+# YunoHost core development
+
+Upstream YunoHost has decided to reject generated code that does not follow
+the usual coding style. This skill exists so generated core code survives
+that rule. It bundles the official core dev docs (architecture, dev
+environment, API/CLI, config-panel forms) plus a style audit of the live
+`YunoHost/yunohost` dev branch — tox/flake8/mypy/shellcheck/shfmt configs,
+CI workflows, and real code idioms.
+
+Sources: doc.yunohost.org/en/dev/core/ (all subpages) and the
+YunoHost/yunohost dev branch. Where docs and repo disagree, the repo wins
+and this skill says so.
+
+## Scope
+
+Core repos: `YunoHost/yunohost` (main target) and its satellites —
+moulinette, ssowat, yunohost-portal, yunohost-admin.
+App packaging (`*_ynh`) is out of scope; different helper set and rules.
+
+## The loop
+
+1. Spin a dev environment in Incus with `ynh-dev` → references/devenv.md
+2. Identify which component owns the change → references/architecture.md
+3. Write the change in house style → references/style-python.md,
+   references/style-bash.md
+4. Every user-facing string is an i18n key in `locales/en.json` — nothing else
+5. Run the exact lint CI runs (table below), fix, repeat
+6. Branch, commit, PR per the contribution workflow (below)
+
+## The meta-rule (read before writing any code)
+
+Each core repo carries its own formatter and lint config, and a CI job
+(`.github/workflows/auto-format.yml`) that rewrites non-conforming code and
+auto-commits it after merge to dev. Therefore:
+
+1. Read the target repo's `pyproject.toml` (tox envs, mypy), `.shellcheckrc`
+   and `.github/workflows/auto-format.yml` before writing code. The config
+   on disk wins over any table in this skill.
+2. If the repo's formatter would rewrite your diff, the diff is wrong — run
+   the formatter, never hand-guess formatting.
+3. Ground truth is the repo, not the docs. Docs drift: the official docs
+   still place the actionsmap at `data/actionsmap/yunohost.yml` and claim
+   functions live in `src/yunohost/` — the real paths are
+   `share/actionsmap.yml` and `src/` (mapped to package `yunohost` via
+   pyproject).
+
+## Style quick table
+
+| File type | Formatter (auto-runs on dev) | Lint gate (CI, every PR) |
+|---|---|---|
+| Python `src/`, `bin/`, `maintenance/`, `doc/`, `tests/` | black + ruff `check --select I --fix` (import sort) | `tox -e py313-lint` flake8 `--ignore E402,E501,E203,W503,E741` (excludes `src/vendor,tests`); `tox -e py313-invalidcode` flake8 `--select F,E722,W605`; `tox -e py313-mypy` mypy `follow_imports=skip` |
+| Bash `helpers/helpers.v2.1.d/`, `helpers/helpers.v1.d/`, `hooks/`, `bin/`, `debian/` | shfmt `-i=4 -kp -sr -bn -ci -w` | shellcheck with the repo `.shellcheckrc` — permissive on purpose, do not "fix" disabled checks |
+| i18n | — | `python3 maintenance/missing_i18n_keys.py check` — every referenced key must exist in `locales/en.json` |
+
+Double quotes, 88 cols, black-style Python. Let the formatter place line
+breaks; never hand-wrap to match.
+
+## YunoHost-specific rules (from the official docs, verified in code)
+
+- Raise `YunohostError` / `YunohostValidationError` for user-facing
+  failures; the message is an i18n key, not prose.
+- User-facing strings: `m18n.n("some_message_id")` with the string defined
+  in `locales/en.json`, `{placeholder}` interpolation. Never edit other
+  locale files — Weblate owns them.
+- Private/internal functions start with `_`. Public action functions are
+  `snake_case` and match the CLI action name (`domain_add`, `app_install`,
+  `user_create`) — renaming one breaks both CLI and API.
+- Add Python typing to new code (modern syntax: `str | None`,
+  `dict[str, Any]`, `TypedDict` for `*_list`/`*_info` return shapes).
+- After editing the actionsmap or Python code in a dev container:
+  `systemctl restart yunohost-api` (then re-auth in the web interface).
+
+## Where things live in YunoHost/yunohost
+
+| Path | Content |
+|---|---|
+| `src/` | package `yunohost` — one module per category: `app.py`, `domain.py`, `user.py`, `service.py`, `dns.py`, `backup.py`, `regenconf.py`, ... |
+| `src/utils/` | shared internals (`configpanel.py`, `form.py`, `logging.py`, `error.py`, `ldap.py`, `resources.py`, ...) |
+| `src/migrations/` | `mNNNN_snake_name.py`, zero-padded 4 digits, plus shared helpers (`postgresql.py`, `python.py`) |
+| `src/diagnosers/` | `NN-area.py` — `00-basesystem`, `10-ip`, `12-dnsrecords`, `24-mail`, `30-services`, `80-apps`, ... |
+| `share/actionsmap.yml` | CLI + API schema: category → action → arguments |
+| `locales/en.json` | i18n keys; the only locale file edited by hand |
+| `helpers/helpers.v2.1.d/` | bash helpers, one file per topic (apt, mysql, nginx, systemd, string, setting, getopts, ...) |
+| `hooks/` | backup/restore/conf_regen orchestration scripts |
+| `conf/` | regenconf templates (nginx, postfix, dovecot, dnsmasq, fail2ban, ...) |
+| `tests/` | pytest suites + `tests/test_helpers.v2.1.d/ynhtest_*.sh` |
+| `maintenance/` | repo tooling (`missing_i18n_keys.py`, `version.py`, ...) |
+| `bin/`, `debian/` | CLI entrypoints, packaging |
+
+## Contribution workflow (official)
+
+- Don't develop on a machine holding important data — use Incus containers
+  (references/devenv.md).
+- Fork the repo, branch as:
+  - feature: `enh-ISSUENUMBER-name-of-feature`
+  - bugfix: `fix-ISSUENUMBER-description-of-fix`
+  - issue number optional (bug tracker: YunoHost/issues).
+- PR title starts with `[fix]` or `[enh]`. Draft PR is fine when seeking
+  feedback. After review the branch merges into `unstable`.
+- Commit style: `subsystem: Short plain description` — `locales:`,
+  `debian:`, `pyproject:`, `maintenance:`, `tools:`, sentence case, short
+  plain sentences. Old `[fix]`/`[misc]` bracket tags exist in history; the
+  plain `subsystem:` prefix is the current dominant style. Always check
+  `git log --oneline -20` of the target repo first. Never hand-write
+  Weblate-style translation commits.
+- Comments: only non-obvious logic; never narrate ("fix for X", "new
+  helper"). Review only touched lines; pre-existing lint errors on dev
+  branches are not yours to fix in an unrelated diff.
+
+## Config panels and form options
+
+Core and app config panels share one TOML schema (panels → sections →
+options, ~20 option types, `bind`/`visible`/`pattern` semantics).
+Full type reference: references/forms.md.
+
+## References
+
+| File | Read when |
+|---|---|
+| references/architecture.md | Figuring out which component/repo owns a change; main-domain concept |
+| references/devenv.md | Setting up Incus, images, ynh-dev; installing custom/unreleased versions |
+| references/api-cli.md | Adding or changing a CLI command / API route; actionsmap structure |
+| references/forms.md | Writing config panel TOML; option types and properties |
+| references/style-python.md | Writing or reviewing any core Python |
+| references/style-bash.md | Writing or reviewing core bash (helpers, hooks, bin, debian) |

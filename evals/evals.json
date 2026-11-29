@@ -1,0 +1,33 @@
+{
+  "skill_name": "ynh-dev-skill",
+  "evals": [
+    {
+      "id": 0,
+      "eval_name": "new-cli-action",
+      "prompt": "I contribute to YunoHost core. I want a new CLI command `yunohost domain ttl some.domain.tld` that prints the current DNS TTL for the domain's records. Give me: the actionsmap YAML entry, the Python function (full code), and where any user-facing message strings go. Full file paths for everything.",
+      "expected_output": "Actionsmap entry in share/actionsmap.yml under domain category; domain_ttl function in src/domain.py; YunohostError with i18n key; keys in locales/en.json; typed signature.",
+      "files": []
+    },
+    {
+      "id": 1,
+      "eval_name": "core-bash-helper",
+      "prompt": "Core hooks need a bash helper `ynh_ensure_dir_owner DIR USER GROUP` that recursively chowns DIR to USER:GROUP when ownership differs. Where does this helper live and what should it look like? Full code + exact file path.",
+      "expected_output": "Goes in an existing helpers/helpers.v2.1.d topic file (0-utils), not a new file; docstring idiom with '# usage:'; ynh_die error path; 4-space indent; no set -e/-x; quoted expansions.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "eval_name": "i18n-error",
+      "prompt": "I'm adding a check that refuses deleting the last admin user of a group. Show me exactly how to raise the user-facing error and where the message string goes - I also speak French, should I add the French translation myself?",
+      "expected_output": "Raise YunohostError/YunohostValidationError with i18n key; key+string in locales/en.json with {placeholder} interpolation; do not edit fr.json, Weblate owns translations.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "eval_name": "branch-commit-pr",
+      "prompt": "My fix is done: regenconf now removes a stale nginx conf file when a domain is deleted. Bug tracker issue is #2941. What exact branch name, commit message, and PR title do I use, and where does the PR end up merged? Give exact git commands.",
+      "expected_output": "Branch fix-2941-descriptive-slug; commit 'regenconf: ...' plain subsystem prefix, no bracket tags; PR title starts with [fix]; merges into unstable; draft PR acceptable.",
+      "files": []
+    }
+  ]
+}

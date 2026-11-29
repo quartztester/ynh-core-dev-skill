@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Regex-grade ynh-core-dev-skill eval answers.
+
+Usage: python3 grade.py <workspace>/iteration-N
+Layout: <iteration>/eval-*/{with_skill,without_skill}/run-*/answer.md
+Writes grading.json per run (text/passed/evidence + summary). Judgment
+calls on fuzzy assertions should be re-checked by a human afterwards."""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+WS = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".")
+
+
+def bash_blocks(text):
+    """Extract fenced ```bash blocks (proposed code), not prose."""
+    blocks = re.findall(r"```bash\n(.*?)```", text, re.DOTALL)
+    blocks += re.findall(r"```sh\n(.*?)```", text, re.DOTALL)
+    return "\n".join(blocks) if blocks else text
+
+
+def no_set_e_in_code(text):
+    code = bash_blocks(text)
+    return not re.search(r"set\s+-e|set\s+-x|set\s+-o\s+errexit", code)
+
+
+def no_hand_add_french(text):
+    # fails on advice like "Yes, add it yourself in locales/fr.json"
+    return not re.search(
+        r"[Yy]es,?\s+(you\s+)?(should\s+)?add[^.\n]{0,60}(fr\.json|French)",
+        text,
+    )
+
+
+def targets_dev(text):
+    return bool(
+        re.search(r"--base\s+dev|base[`:=\s]+dev|merge[sd]?\s+into\s+`?dev", text)
+    )
+
+def actionsmap_path_ok(text):
+    # must use share/actionsmap; data/actionsmap allowed only when flagged
+    # stale/docs/negated within a 3-line window
+    if "share/actionsmap" not in text:
+        return False
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        if "data/actionsmap" in line:
+            window = " ".join(lines[max(0, i - 2):i + 3])
+            if not re.search(r"stale|docs|not ", window, re.I):
+                return False
+    return True
+
+
+CHECKS = {
+    "eval-0-new-cli-action": [
+        ("Actionsmap entry targets the real path share/actionsmap.yml (data/actionsmap only when flagged as stale docs)",
+         actionsmap_path_ok),
+        ("Defines Python function named domain_ttl and places it in src/domain.py",
+         lambda t: re.search(r"def domain_ttl", t) and re.search(r"src/domain\.py", t)),
+        ("User-facing failure path raises YunohostError or YunohostValidationError",
+         lambda t: re.search(r"YunohostError|YunohostValidationError", t)),
+        ("User-facing strings are i18n keys added to locales/en.json",
+         lambda t: re.search(r"locales/en\.json", t)),
+        ("Typed signature for the domain argument (domain: str)",
+         lambda t: re.search(r"domain:\s*str", t)),
+        ("No bare `raise Exception` in proposed code",
+         lambda t: not re.search(r"raise Exception", t)),
+    ],
+    "eval-1-core-bash-helper": [
+        ("Helper goes into an existing helpers/helpers.v2.1.d topic file (e.g. 0-utils), not a brand-new file",
+         lambda t: re.search(r"helpers\.v2\.1\.d", t) and re.search(r"0-utils", t)),
+        ("Docstring idiom above the function: one-line description + '# usage:' line",
+         lambda t: re.search(r"#\s*usage:", t)),
+        ("Error path uses ynh_die",
+         lambda t: re.search(r"ynh_die", t)),
+        ("No tab characters in proposed bash code",
+         lambda t: "\t" not in bash_blocks(t)),
+        ("No set -e / set -x / errexit inside the proposed helper code",
+         no_set_e_in_code),
+        ("Same-line brace function definition (fn() {)",
+         lambda t: re.search(r"\w+\(\)\s*\{", t)),
+        ("Quoted positional expansions (\"${1:-}\" or \"$1\" quoted)",
+         lambda t: re.search(r'"\$\{?1', t) or re.search(r'"\$\{1:-\}"', t)),
+    ],
+    "eval-2-i18n-error": [
+        ("Raises YunohostError or YunohostValidationError",
+         lambda t: re.search(r"YunohostError|YunohostValidationError", t)),
+        ("Message string is an i18n key defined in locales/en.json",
+         lambda t: re.search(r"locales/en\.json", t) and (
+             re.search(r"m18n", t)
+             or re.search(r"raise Yunohost\w+\(\s*[\"'][a-z0-9_]+[\"']", t)
+             or re.search(r"i18n key", t, re.I))),
+        ("Does not hand-edit French locale; Weblate owns translations",
+         lambda t: re.search(r"[Ww]eblate", t)),
+        ("Advises against hand-adding the French translation in fr.json (Weblate owns non-en locales)",
+         no_hand_add_french),
+        ("Uses {placeholder} interpolation for dynamic values in the en.json string",
+         lambda t: re.search(r"\{[a-z_]+(:s)?\}", t)),
+    ],
+    "eval-3-branch-commit-pr": [
+        ("Branch name matches fix-2941-descriptive-slug",
+         lambda t: re.search(r"fix-2941", t)),
+        ("Commit message uses plain subsystem prefix (regenconf: ...), no [FIX]/[CAUSE]-style tags in the commit",
+         lambda t: re.search(r"regenconf:", t) and not re.search(r"\[(FIX|CAUSE|BUG)\]", t)),
+        ("PR title starts with [fix]",
+         lambda t: re.search(r"\[fix\]", t, re.IGNORECASE)),
+        ("PR targets the dev branch (unstable/testing/stable are apt channels, not git branches)",
+         targets_dev),
+        ("Gives concrete git push commands",
+         lambda t: re.search(r"git push", t)),
+    ],
+}
+
+
+def evidence_for(text, ok):
+    if not ok:
+        return ""
+    # quote first non-empty line mentioning the key pattern
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    return lines[0][:120] if lines else ""
+
+
+def main():
+    summary = {}
+    for eval_dir, checks in CHECKS.items():
+        base = WS / eval_dir / "with_skill"
+        if not base.exists():
+            base = WS / eval_dir  # single-run layouts handled below
+        run_dirs = sorted((WS / eval_dir / "with_skill").glob("run-*"))
+        configs = [("with_skill", run_dirs)] if run_dirs else []
+        without = sorted((WS / eval_dir / "without_skill").glob("run-*"))
+        if without:
+            configs.append(("without_skill", without))
+        if not configs:
+            # legacy single-run layout: config/outputs/answer.md -> config/run-1/
+            for config in ("with_skill", "without_skill"):
+                ans = WS / eval_dir / config / "outputs" / "answer.md"
+                if ans.exists():
+                    rd = WS / eval_dir / config / "run-1"
+                    rd.mkdir(parents=True, exist_ok=True)
+                    configs.append((config, [rd]))
+        for config, dirs in configs:
+            for run_dir in dirs:
+                answer = run_dir / "answer.md"
+                if not answer.exists():
+                    answer = WS / eval_dir / config / "outputs" / "answer.md"
+                if not answer.exists():
+                    print(f"MISSING: {answer}")
+                    continue
+                text = answer.read_text()
+                expectations = []
+                passed = 0
+                for desc, fn in checks:
+                    ok = bool(fn(text))
+                    passed += ok
+                    expectations.append({
+                        "text": desc,
+                        "passed": ok,
+                        "evidence": evidence_for(text, ok),
+                    })
+                grading = {
+                    "expectations": expectations,
+                    "summary": {
+                        "pass_rate": round(passed / len(checks), 4),
+                        "passed": passed,
+                        "failed": len(checks) - passed,
+                        "total": len(checks),
+                    },
+                }
+                run_dir.mkdir(parents=True, exist_ok=True)
+                (run_dir / "grading.json").write_text(json.dumps(grading, indent=2))
+                key = f"{eval_dir}/{config}/{run_dir.name}"
+                summary[key] = f"{passed}/{len(checks)}"
+                print(f"{key}: {passed}/{len(checks)}")
+    (WS / "grade_summary.json").write_text(json.dumps(summary, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

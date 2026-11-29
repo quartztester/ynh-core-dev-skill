@@ -31,6 +31,7 @@ instead.
 - `references/forms.md` — config panel and form option types (TOML schema)
 - `references/style-python.md` — core Python house style
 - `references/style-bash.md` — core Bash house style
+- `evals/` — prompts + grader used to validate the skill (see `evals/README.md`)
 
 ## Install
 

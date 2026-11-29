@@ -8,10 +8,10 @@ i18n rules, config-panel form types, and the contribution workflow.
 
 Built from the official core dev docs — every subpage of
 doc.yunohost.org/en/dev/core/ — plus a live style audit of the
-`YunoHost/yunohost` dev branch (tox/flake8/mypy/shellcheck/shfmt configs,
-CI workflows, code idioms, commit log). Where docs and repo disagree, the
-repo wins and the skill says so: e.g. the docs' actionsmap path and the
-webadmin page are stale.
+`YunoHost/yunohost` dev branch at commit `1b8ab68` (2026-11-27):
+tox/flake8/mypy/shellcheck/shfmt configs, CI workflows, code idioms, commit
+log. Where docs and repo disagree, the repo wins and the skill says so: e.g.
+the docs' actionsmap path and the webadmin page are stale.
 
 YunoHost rejects generated code that does not follow its usual coding
 style; this skill encodes that style so agent-written core code survives

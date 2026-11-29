@@ -1,5 +1,5 @@
 ---
-name: ynh-dev-skill
+name: ynh-core-dev-skill
 description: Use when developing, reviewing, or contributing code to YunoHost core — Python actions in src/, bash helpers and hooks, the actionsmap, migrations, diagnosers, i18n keys, config panels and form options — or when setting up the Incus + ynh-dev environment for core work, or preparing/reviewing a core PR. Encodes the house coding style YunoHost enforces on generated code. Not for app packaging (*_ynh repos).
 license: AGPL-3.0
 ---

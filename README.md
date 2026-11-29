@@ -1,4 +1,4 @@
-# ynh-dev-skill
+# ynh-core-dev-skill
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
 
@@ -35,11 +35,11 @@ instead.
 ## Install
 
 Plain [Agent Skills](https://agentskills.io) skill: one `SKILL.md` +
-references, no runtime dependency. Clone as `ynh-dev-skill` (directory name
-must match the `name` field) into your agent's skills directory:
+references, no runtime dependency. Clone as `ynh-core-dev-skill` (directory
+name must match the `name` field) into your agent's skills directory:
 
 ```bash
-git clone https://github.com/quartztester/ynh-dev-skill ~/.claude/skills/ynh-dev-skill
+git clone https://github.com/quartztester/ynh-core-dev-skill ~/.claude/skills/ynh-core-dev-skill
 ```
 
 Claude Code, OpenCode, Codex CLI, Cursor and Goose discover it from the

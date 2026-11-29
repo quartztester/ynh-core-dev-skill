@@ -57,6 +57,14 @@ parameters) and points to argparse docs for argument settings. Action
 arguments can require connections (ldap, dns, ...) via action parameters.
 There is also `share/actionsmap-portal.yml` for the portal API surface.
 
+Help strings inside actionsmap.yml (`category_help`, `action_help`,
+argument `help:`) are plain English in the YAML — that is the file's
+convention; do not turn them into `locales/en.json` keys. Exception:
+argument `extra:` blocks carry real i18n keys (`ask: ask_fullname`,
+`pattern: [regex, "pattern_username"]`) which CI validates via
+`maintenance/missing_i18n_keys.py`. i18n keys from Python code go through
+`YunohostError` / `m18n.n`.
+
 ## Coding style (per official docs)
 
 Follow standard PEP8, add Python typing, run the usual linting tools for

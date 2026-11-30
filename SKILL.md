@@ -1,6 +1,6 @@
 ---
 name: ynh-core-dev-skill
-description: Use when developing, reviewing, or contributing code to YunoHost core — any repo under github.com/YunoHost (yunohost, moulinette, ssowat, yunohost-portal, yunohost-admin) — Python actions in src/, bash helpers and hooks, the actionsmap, migrations, diagnosers, i18n keys, config panels and form options — or when setting up the Incus + ynh-dev environment for core work, or preparing/reviewing a core PR. Use this skill whenever a task or link points at github.com/YunoHost repos. Encodes the house coding style YunoHost enforces on generated code. Do NOT use for github.com/YunoHost-Apps or *_ynh app packaging.
+description: Use for any task or PR link to a github.com/YunoHost repo.
 license: AGPL-3.0
 ---
 

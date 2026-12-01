@@ -113,9 +113,10 @@ breaks; never hand-wrap to match.
   plain `subsystem:` prefix is the current dominant style. Always check
   `git log --oneline -20` of the target repo first. Never hand-write
   Weblate-style translation commits.
-- Comments: only non-obvious logic; never narrate ("fix for X", "new
-  helper"). Review only touched lines; pre-existing lint errors on dev
-  branches are not yours to fix in an unrelated diff.
+- Comments: only non-obvious logic, max one line each; never narrate ("fix for X",
+  "new helper"). PR bodies stay brief: one short problem line plus a few bullets,
+  no feature tours or marketing prose. Review only touched lines; pre-existing
+  lint errors on dev branches are not yours to fix in an unrelated diff.
 
 ## Config panels and form options
 

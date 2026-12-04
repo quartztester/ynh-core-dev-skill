@@ -24,6 +24,13 @@ For each Debian release and for each branch (`stable`, `testing`, `unstable`) ar
 * `core-tests`: YunoHost is installed and post-installed, and development and testing tools are installed.
 
 The `appci` and `core-tests` images are used by the project's testing infrastructure.
+`build-and-lint` and `demo` variants also exist. Images are rebuilt only on
+request, so an image's date is its publication date, not a freshness signal.
+
+**Images are amd64-only** (verified: all 61 published images are x86_64 as of
+2026-12). On an arm64 host there is no YunoHost Incus image to pull — launch a
+plain Debian system container of the matching release and run the install_script
+inside it instead.
 
 The Incus images are built by our [incus_builder](https://github.com/YunoHost/incus_builder/) tool, but **not automatically**, so please feel free to ask us to regenerate images.
 

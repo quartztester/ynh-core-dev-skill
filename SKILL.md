@@ -6,6 +6,9 @@ license: AGPL-3.0
 
 # YunoHost core development
 
+Despite the "core" in its name, load this skill for ANY github.com/YunoHost org
+repo, web apps included — contribution conventions apply org-wide.
+
 Upstream YunoHost has decided to reject generated code that does not follow
 the usual coding style. This skill exists so generated core code survives
 that rule. It bundles the official core dev docs (architecture, dev
@@ -22,6 +25,12 @@ and this skill says so.
 Core repos: `YunoHost/yunohost` (main target) and its satellites —
 moulinette, ssowat, yunohost-portal, yunohost-admin.
 App packaging (`*_ynh`) is out of scope; different helper set and rules.
+Other YunoHost-org repos (e.g. appstore) are neither: core machinery
+(`locales/en.json`, actionsmap, helpers, `YunohostError`) does not exist
+there — apply only the transferable rules (PR title `[enh]`/`[fix]`,
+branch naming, comment discipline), and grade commit/formatting style
+against that repo's own `git log` and CI workflows, which win per the
+meta-rule.
 
 ## The loop
 
@@ -31,28 +40,31 @@ App packaging (`*_ynh`) is out of scope; different helper set and rules.
    references/style-bash.md
 4. Every user-facing string is an i18n key in `locales/en.json` — nothing else
 5. Run the exact lint CI runs (table below), fix, repeat
-6. Validate the change on a live YunoHost instance in Incus BEFORE opening the
-   PR. Lint passing is not evidence the change works. Any change to YunoHost
-   system behavior — Python, bash helpers, nginx/conf_regen templates, ssowat,
-   portal, admin UI — must be exercised end to end on a running instance and
-   observed to behave as intended (CLI/API call, rendered page, generated
-   config file). Docs changes count: run the exact commands the docs claim, in
-   the instance, and verify the documented outcome. Visual/web changes count
-   equally — docs site, landing page, app catalog (apps.yunohost.org), admin UI,
-   portal: run the site locally and LOOK at it in a real browser (headless
-   screenshot) to confirm the rendered result; a passing build or a curl'd 200
-   is not visual validation. Reproduce the bug on the
-   unpatched build first, then show the patched build fixing it — a fix never
-   tested against a reproduced bug is a guess. `ynh-dev use-git <repo>`
-   live-mounts the source in the container; static frontends (portal) can be
-   tested by replacing their deb-served static dir.
+6. Validate the change on a live YunoHost instance in Incus BEFORE opening the PR.
+   Lint passing is not evidence the change works. Any change to YunoHost system
+   behavior — Python, bash helpers, nginx/conf_regen templates, ssowat, portal,
+   admin UI — must be exercised end to end on a running instance and observed to
+   behave as intended (CLI/API call, rendered page, generated config file).
+   Docs changes count: run the exact commands the docs claim, in the instance,
+   and verify the documented outcome. Visual/web changes count equally — docs
+   site, landing page, app catalog (apps.yunohost.org), admin UI, portal: run
+   the site locally and LOOK at it in a real browser (headless screenshot) to
+   confirm the rendered result; a passing build or a curl'd 200 is not visual
+   is not visual validation. Reproduce the bug on the unpatched build first,
+   then show the patched build fixing it — a fix never tested against a
+   reproduced bug is a guess. `ynh-dev use-git <repo>` live-mounts the source in
+   the container; static frontends (portal) can be tested by replacing their
+   deb-served static dir. arm64 hosts:
+   YunoHost's Incus images are amd64-only — install YunoHost from the
+   install_script into a Debian arm64 system container instead.
 7. Branch, commit, PR per the contribution workflow (below)
 
 ## The meta-rule (read before writing any code)
 
-Each core repo carries its own formatter and lint config, and a CI job
-(`.github/workflows/auto-format.yml`) that rewrites non-conforming code and
-auto-commits it after merge to dev. Therefore:
+Each core repo carries its own formatter and lint config, and CI jobs that
+rewrite non-conforming code and auto-commit it after merge to dev
+(`.github/workflows/auto-format.yml`) and gate every PR (`auto-lint.yml`:
+the tox envs below + i18n check + shellcheck on every pull_request). Therefore:
 
 1. Read the target repo's `pyproject.toml` (tox envs, mypy), `.shellcheckrc`
    and `.github/workflows/auto-format.yml` before writing code. The config
@@ -108,6 +120,26 @@ breaks; never hand-wrap to match.
 | `tests/` | pytest suites + `tests/test_helpers.v2.1.d/ynhtest_*.sh` |
 | `maintenance/` | repo tooling (`missing_i18n_keys.py`, `version.py`, ...) |
 | `bin/`, `debian/` | CLI entrypoints, packaging |
+
+## Tracing a file on a user's server to its origin
+
+For support-style questions ('what is this cron/log/file, how do I fix it'):
+
+1. Find the writer: `gh api search/code?q="<exact path>"+org:YunoHost`, then
+   `gh repo clone --depth 1` and grep the tree — code-search snippets miss the
+   writing line; the full clone is the only trustworthy grep.
+2. conf_regen deletion marker: `touch "$pending_dir/<path>"` (an EMPTY file) in
+   a `hooks/conf_regen/` script means 'delete this managed file when pending
+   regen applies'. A legacy file still present on a user's server means
+   regen-conf never ran for that hook — the fix that matches core's intent is
+   a plain `rm` (or `yunohost tools regen-conf`), and citing the hook line is
+   the evidence that removal is official, not just folklore.
+3. Check whether the file's DIRECTORY is still live before recommending
+   cleanup — legacy often coexists with a live neighbor. Example:
+   `/etc/cron.daily/node_update` and `/opt/node_n/node_update.sh` are dead
+   legacy helpers-v1 autoupdaters, but `/opt/node_n/` itself is live
+   (`src/utils/resources.py` nodejs resource installs per-app node there) —
+   remove only the cron script and its `node_update.sh`/`.log` siblings.
 
 ## Contribution workflow (official)
 

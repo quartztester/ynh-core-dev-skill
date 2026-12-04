@@ -37,7 +37,11 @@ App packaging (`*_ynh`) is out of scope; different helper set and rules.
    portal, admin UI — must be exercised end to end on a running instance and
    observed to behave as intended (CLI/API call, rendered page, generated
    config file). Docs changes count: run the exact commands the docs claim, in
-   the instance, and verify the documented outcome. Reproduce the bug on the
+   the instance, and verify the documented outcome. Visual/web changes count
+   equally — docs site, landing page, app catalog (apps.yunohost.org), admin UI,
+   portal: run the site locally and LOOK at it in a real browser (headless
+   screenshot) to confirm the rendered result; a passing build or a curl'd 200
+   is not visual validation. Reproduce the bug on the
    unpatched build first, then show the patched build fixing it — a fix never
    tested against a reproduced bug is a guess. `ynh-dev use-git <repo>`
    live-mounts the source in the container; static frontends (portal) can be

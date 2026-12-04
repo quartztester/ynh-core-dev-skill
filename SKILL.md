@@ -160,10 +160,22 @@ For support-style questions ('what is this cron/log/file, how do I fix it'):
   plain `subsystem:` prefix is the current dominant style. Always check
   `git log --oneline -20` of the target repo first. Never hand-write
   Weblate-style translation commits.
-- Comments: only non-obvious logic, max one line each; never narrate ("fix for X",
-  "new helper"). PR bodies stay brief: one short problem line plus a few bullets,
-  no feature tours or marketing prose. Review only touched lines; pre-existing
-  lint errors on dev branches are not yours to fix in an unrelated diff.
+- Comments: only when absolutely necessary — an invariant the code itself
+  cannot show. Max one line, never narrate ("fix for X", "new helper"). When in
+  doubt, ship without the comment. PR bodies stay brief: one short problem line
+  plus a few bullets, no feature tours or marketing prose. Review only touched
+  lines; pre-existing lint errors on dev branches are not yours to fix in an
+  unrelated diff.
+- PR content = the minimal diff resolving the reported issue, and NOTHING else.
+  No audit extras, no hardening of pre-existing flaws, no adjacent refactors, no
+  test scaffolding, no "while I'm here" changes — those belong in a separate
+  issue/PR or one short PR comment. Test per line: does the reported behavior
+  require it? No → out.
+- Before opening or updating a PR: fetch the referenced issue and confirm its
+  title matches what you think you're fixing (a wrong "Closes #N" is worse than
+  none), and re-fetch the target branch — it may have moved and rewritten the
+  code you patch. Squash so reviewers never watch you fix your own previous
+  commit.
 
 ## Config panels and form options
 

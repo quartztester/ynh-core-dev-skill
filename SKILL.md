@@ -31,7 +31,18 @@ App packaging (`*_ynh`) is out of scope; different helper set and rules.
    references/style-bash.md
 4. Every user-facing string is an i18n key in `locales/en.json` — nothing else
 5. Run the exact lint CI runs (table below), fix, repeat
-6. Branch, commit, PR per the contribution workflow (below)
+6. Validate the change on a live YunoHost instance in Incus BEFORE opening the
+   PR. Lint passing is not evidence the change works. Any change to YunoHost
+   system behavior — Python, bash helpers, nginx/conf_regen templates, ssowat,
+   portal, admin UI — must be exercised end to end on a running instance and
+   observed to behave as intended (CLI/API call, rendered page, generated
+   config file). Docs changes count: run the exact commands the docs claim, in
+   the instance, and verify the documented outcome. Reproduce the bug on the
+   unpatched build first, then show the patched build fixing it — a fix never
+   tested against a reproduced bug is a guess. `ynh-dev use-git <repo>`
+   live-mounts the source in the container; static frontends (portal) can be
+   tested by replacing their deb-served static dir.
+7. Branch, commit, PR per the contribution workflow (below)
 
 ## The meta-rule (read before writing any code)
 

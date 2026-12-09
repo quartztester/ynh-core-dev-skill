@@ -160,9 +160,17 @@ For support-style questions ('what is this cron/log/file, how do I fix it'):
   plain `subsystem:` prefix is the current dominant style. Always check
   `git log --oneline -20` of the target repo first. Never hand-write
   Weblate-style translation commits.
-- Comments: only when absolutely necessary — an invariant the code itself
-  cannot show. Max one line, never narrate ("fix for X", "new helper"). When in
-  doubt, ship without the comment. PR bodies stay brief: one short problem line
+- Comments: HARD RULE — ship diffs with ZERO added comments, in every language
+  (`#`, `//`, `/* */`, `--`). No rationale comment, no "why" comment, no TODO,
+  no explanatory docstring. Rationale goes in the commit message and PR body
+  only. The only exception is a token the maintainer explicitly asked for in
+  review (project-convention boilerplate counts: AGPL headers, helper
+  `# usage:` docstrings per style-python.md/style-bash.md are allowed).
+  This rule is not judgment-callable: previous soft wording ("only when
+  absolutely necessary") was rationalized away repeatedly and produced
+  multi-line comment blocks in fix PRs. Before every commit run
+  `git diff --cached | grep -E '^\+.*(#[^!]|^\+\s*//|^\+\s*/\*|^\+\s*--)'` and
+  strip anything it flags. PR bodies stay brief: one short problem line
   plus a few bullets, no feature tours or marketing prose. Review only touched
   lines; pre-existing lint errors on dev branches are not yours to fix in an
   unrelated diff.

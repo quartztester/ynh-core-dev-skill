@@ -47,6 +47,16 @@ meta-rule.
 
 ## The loop
 
+0. Freshness gate — before the first time this session leans on a fact from
+   `references/`, run from the skill directory:
+   `python3 scripts/check_architecture_facts.py; python3 scripts/check_doc_sources.py`
+   (~5 s total, read-only, no auth needed). All green: the references are
+   current, proceed. Any FAIL/DRIFT line: that claim is stale — re-verify it
+   against the live repo (`gh api` or shallow clone) before writing code or
+   advice, and update the reference plus the probe script/manifest in the
+   same sitting so the next session starts green. A network/API failure is
+   NOT staleness: proceed, but label anything taken from the references as
+   unverified instead of asserting it.
 1. Spin a dev environment in Incus with `ynh-dev` → references/devenv.md
 2. Identify which component owns the change → references/architecture.md
 3. Write the change in house style → references/style-python.md,

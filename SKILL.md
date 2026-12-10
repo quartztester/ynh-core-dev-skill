@@ -24,7 +24,10 @@ MAINTENANCE: the canonical copy of this skill is github.com/quartztester/
 ynh-core-dev-skill; the local skills/devops/ynh-core-dev-skill is a git
 clone of it. After editing the local SKILL.md, commit and push to that repo
 (quartztester noreply identity) — quartz reviews skill changes on GitHub and
-local-only edits are lost drift.
+local-only edits are lost drift. `references/architecture.md` is a dated
+cache: before trusting a coupling claim in it, run
+`python3 scripts/check_architecture_facts.py` (read-only, unauthenticated)
+and re-trace anything it flags, updating doc and script together.
 
 ## Scope
 
@@ -207,3 +210,4 @@ Full type reference: references/forms.md.
 | references/forms.md | Writing config panel TOML; option types and properties |
 | references/style-python.md | Writing or reviewing any core Python |
 | references/style-bash.md | Writing or reviewing core bash (helpers, hooks, bin, debian) |
+| scripts/check_architecture_facts.py | Before citing architecture.md coupling claims, or to refresh them against the live dev branches |

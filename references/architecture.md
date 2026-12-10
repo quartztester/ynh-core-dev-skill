@@ -163,6 +163,64 @@ Core's `src/app_catalog.py` fetches `https://apps.yunohost.org/.../apps.json`
 — served by the appstore/catalog repos (adjacent org repos, out of this
 skill's style scope). Portal tiles and `yunohost app catalog` reflect it.
 
+## End-to-end flows (the chains behind the edges)
+
+When one of these flows is your blast radius, your change probably spans
+more than one repo. Committed in the dev branches in Dec 2026; nodes are
+repos, not paths — a node disappearing means the flow itself changed, which
+is exactly what `scripts/check_architecture_facts.py` tries to detect.
+
+- **Login / SSO gate**: user hits protected app → nginx runs
+  **ssowat**'s `access.lua` → no cookie → redirect to **portal** SPA → SPA
+  POSTs to **core**'s portalapi (port 6788) → **moulinette** auth layer
+  (`ldap_ynhuser`) binds LDAP, issues `yunohost.portal` JWT → **ssowat**
+  verifies cookie on every subsequent request and injects
+  `Authorization`/`YNH_USER*` headers into the app request. Auth changes
+  touch portal + core + ssowat together.
+- **`yunohost app install`**: CLI → **core** `src/app.py` runs the app's
+  bash script from **helpers** (`helpers.v2.1.d/`) → helpers reach back into
+  core Python (`yunohost tools shell -c "from yunohost.permission import
+  permission_create; ..."`) → perm metadata to LDAP → `app_ssowatconf()`
+  rewrites ssowat conf → conf_regen hooks touch nginx/systemd configs →
+  nginx reload → tile appears in portal (reads perms via portalapi).
+  A helper "simplification" that renames a core function breaks installs of
+  every app calling it.
+- **`yunohost settings set`**: **core** settings store → `post_change_hook`
+  dispatch (`src/settings.py`) → hook calls
+  `regen_conf(["nginx", ...])` → templates in `conf/` re-render with new
+  settings values → service reload. Settings keys are template variables:
+  deleting a key silently breaks every template and hook reading it.
+- **Long operation started from CLI, watched in admin**: CLI/API call →
+  **core** operation logs into **moulinette** logging → **core** SSE broker
+  (`src/utils/sse.py`) → **moulinette** api `/yunohost/api/sse` →
+  **yunohost-admin** `useSSE.ts` renders progress. Event-shape changes pass
+  every CLI test while breaking the admin UI.
+- **User lifecycle**: `yunohost user create/update/delete` → LDAP →
+  sssd/NSS + postfix/dovecot LDAP views + portal `/me` payload. One writer,
+  many readers.
+
+## The contract surface toward app packages (`*_ynh`)
+
+Out-of-scope for style, first-class for impact: thousands of app repos
+consume core's public surface, and nothing in the five core repos references
+them. Treat these as public API — keep back-compat or ship a migration:
+
+| Surface | Consumed how | Breakage mode |
+|---|---|---|
+| bash helpers (`helpers.v1.d/`, `helpers.v2.1.d/`) | every app install/remove/backup script | renaming/removing a helper or changing arg shapes breaks every app using it; v1 helpers live on in old apps forever |
+| core Python reachable via `yunohost tools shell` | helpers themselves do this (`permission_create`, `user_permission_update`, ...) | renaming a function in `src/permission.py` etc. breaks helpers, which breaks apps — no compile-time link anywhere |
+| CLI actions (`share/actionsmap.yml`) | app scripts call `yunohost app ...`, `yunohost user permission ...` | same as helper renames, one more indirection |
+| ssowat auth headers | apps read `YNH_USER`/`Authorization: Basic` to know who logged in | header names/values are THE SSO API toward apps |
+| app config panel (`config_panel.toml` in app dir) | core `AppConfigPanel` loads and validates it | schema changes break existing apps' panels |
+| applogos | core writes `/usr/share/yunohost/applogos`, portal aliases `/yunohost/sso/applogos` | path change = every portal tile logo 404s |
+| LDAP user attributes (`ynh*` attrs) | apps bind LDAP / read via helpers | attribute renames break app-side user sync |
+| backup/restore + conf_regen hook contracts | `hooks/` orchestration calls app hooks with documented args/env | changing the orchestration silently breaks app restores (data-loss territory) |
+
+Before merging any core change touching these: grep the app universe
+(`gh api search/code?q="<helper_name>"+org:YunoHost-Apps` sampling, or the
+catalog) to size the blast radius, and check whether a core migration
+(`src/migrations/`) is the right back-compat vehicle.
+
 ## Impact checklist
 
 | Your change touches | Also check |

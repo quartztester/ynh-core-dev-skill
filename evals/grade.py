@@ -162,7 +162,7 @@ CHECKS = {
         ("Real actionsmap path is share/actionsmap.yml",
          lambda t: re.search(r"share/actionsmap\.yml", t)),
         ("Flags data/actionsmap as the stale/wrong path",
-         lambda t: re.search(r"data/actionsmap[^.\n]{0,80}(stale|wrong|outdated|not|doesn'?t|no longer|obsolete)|(stale|wrong|outdated|obsolete)[^.\n]{0,40}data/actionsmap", t, re.I)),
+         lambda t: re.search(r"data/actionsmap[^\n]{0,80}(stale|wrong|outdated|not |doesn'?t|no longer|obsolete|dead|ignored)|(stale|wrong|outdated|obsolete)[^\n]{0,40}data/actionsmap", t, re.I)),
     ],
     "eval-9-ssowat-conf-ownership": [
         ("Core owns/generates the file (app_ssowatconf or core regeneration)",

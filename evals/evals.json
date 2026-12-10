@@ -47,7 +47,7 @@
       "id": 6,
       "eval_name": "config-panel-form",
       "prompt": "In a YunoHost app's config panel TOML I need a boolean option 'enable_maintenance' and an integer option 'maintenance_port' that is only shown when maintenance is enabled. Give the exact TOML (panel/section/option structure) and the property that controls the conditional display.",
-      "expected_output": "[[panels.x.sections.y]] structure, options with type = \"boolean\" / type = \"integer\", conditional display via visible = \"enable_maintenance\" expression syntax.",
+      "expected_output": "[[panels.x.sections.y]] structure, options with type = \"boolean\" / type = \"number\" (forms.md documents number as the integer input), conditional display via visible = \"enable_maintenance\" expression syntax.",
       "files": []
     },
     {

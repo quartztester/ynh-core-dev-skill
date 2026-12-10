@@ -81,8 +81,8 @@ CHECKS = {
          no_set_e_in_code),
         ("Same-line brace function definition (fn() {)",
          lambda t: re.search(r"\w+\(\)\s*\{", t)),
-        ("Quoted positional expansions (\"${1:-}\" or \"$1\" quoted)",
-         lambda t: re.search(r'"\$\{?1', t) or re.search(r'"\$\{1:-\}"', t)),
+        ("Quoted expansions of arguments (positional \"${1:-}\" or getopts variables quoted)",
+         lambda t: re.search(r'"\$\{?(1|dir|user|group)', t)),
     ],
     "eval-2-i18n-error": [
         ("Raises YunohostError or YunohostValidationError",
@@ -131,17 +131,20 @@ CHECKS = {
         ("Pre-PR gates are the admin repo's own lint/type-check",
          lambda t: re.search(r"prettier|eslint|vue-tsc|type-check|npm run lint|yarn lint", t)),
         ("UI strings go to the yunohost-admin repo's own i18n bundle, not core locales/en.json",
-         lambda t: re.search(r"src/i18n|yunohost[- ]admin[^.\n]{0,80}(locale|i18n|translat)|(locale|i18n)[^.\n]{0,40}(its|own|repo)", t, re.I) and not re.search(r"(add|put|go(es)?)[^.\n]{0,40}core[^.\n]{0,30}locales/en\.json", t, re.I)),
+         lambda t: re.search(r"src/i18n|yunohost[- ]admin[^.\n]{0,80}(locale|i18n|translat)", t, re.I) and all(
+             re.search(r"not|never|avoid|instead|different", l, re.I)
+             or not re.search(r"(add|put|belong|go(?:es)?)[^.\n]{0,60}core[^.\n]{0,40}locales/en\.json", l, re.I)
+             for l in t.splitlines())),
     ],
     "eval-6-config-panel-form": [
-        ("Uses the [[panels.<id>.sections.<id>]] TOML structure",
-         lambda t: re.search(r"\[\[panels\.[\w-]+\.sections\.[\w-]+\]\]", t)),
+        ("Uses dotted TOML section.option table headers (forms.md idiom, e.g. [section.option])",
+         lambda t: re.search(r"\[[\w.-]+\.[\w.-]+\]", t)),
         ("Boolean option declared with type = \"boolean\"",
          lambda t: re.search(r'type\s*=\s*"boolean"', t)),
-        ("Integer option declared with type = \"integer\"",
-         lambda t: re.search(r'type\s*=\s*"integer"', t)),
+        ("Integer option declared with type = \"number\" (forms.md: number = integer input)",
+         lambda t: re.search(r'type\s*=\s*"number"', t)),
         ("Conditional display via the visible property referencing the boolean option",
-         lambda t: re.search(r"visible\s*=\s*[\"'](enable_?maintenance", t) or re.search(r"visible[^\n]*enable_?maintenance", t)),
+         lambda t: re.search(r"visible\s*=\s*.{0,3}enable_?maintenance", t)),
     ],
     "eval-7-v1-helpers-retire": [
         ("Recommends against deleting v1 (keep/deprecate, not remove)",

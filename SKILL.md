@@ -146,6 +146,11 @@ breaks; never hand-wrap to match.
   `pgrep` and the wrapper name can both lie. And never assume regen-conf
   has run recently: pending state can persist arbitrarily long, so a fix
   living in a conf_regen hook is not time-bounded.
+- Tightening **user-owned unix permissions**: never silently auto-repair.
+  The maintainer pattern (trixie ssh migration, unix-permissions migrations)
+  is gate + abort + a user-facing i18n key explaining exactly what to chmod
+  and the risk of doing so — because some boxes deliberately want the loose
+  mode. App-owned state (app dirs, app units) is yours to fix directly.
 
 ## Where things live in YunoHost/yunohost
 
@@ -224,7 +229,9 @@ For support-style questions ('what is this cron/log/file, how do I fix it'):
   No audit extras, no hardening of pre-existing flaws, no adjacent refactors, no
   test scaffolding, no "while I'm here" changes — those belong in a separate
   issue/PR or one short PR comment. Test per line: does the reported behavior
-  require it? No → out.
+  require it? No → out. Exception: when the module already has a pytest
+  harness (e.g. tests/test_settings.py for the config-panel engine), adding
+  the regression case THERE is part of the fix, not scaffolding.
 - Before opening or updating a PR: fetch the referenced issue and confirm its
   title matches what you think you're fixing (a wrong "Closes #N" is worse than
   none), and re-fetch the target branch — it may have moved and rewritten the
@@ -249,4 +256,4 @@ Full type reference: references/forms.md.
 | references/style-bash.md | Writing or reviewing core bash (helpers, hooks, bin, debian) |
 | scripts/check_architecture_facts.py | Before citing architecture.md coupling claims, or to refresh them against the live dev branches |
 | scripts/check_doc_sources.py | Whether YunoHost/doc changed under a doc-derived reference since it was reviewed |
-| references/validation-checklist.md | Before claiming any change works or opening any PR: the seven questions every change must answer with this-session evidence |
+| references/validation-checklist.md | Before claiming any change works or opening any PR: the eight questions every change must answer with this-session evidence |

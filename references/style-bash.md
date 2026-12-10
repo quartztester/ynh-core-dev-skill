@@ -80,3 +80,12 @@ ynh_handle_getopts_args "$@"
 
 Local declarations come before the call; long/short options map through
 `args_array`.
+
+## Parsing escape hatch
+
+Complex text parsing (quoting, systemd output, anything regex-brained) goes
+through inline `python3 -c` — established idiom in core helpers (0-utils,
+setting, logging, backup all do it). Prefer patching the existing
+variable-loading flow in place; a maintainer merged the multi-line
+`Environment=` fix as a ~15-line python snippet inside the current export
+loop, not a new parsing pipeline.

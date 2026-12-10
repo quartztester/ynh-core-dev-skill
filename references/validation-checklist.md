@@ -1,4 +1,4 @@
-# Validation questions — answer for any change, any repo
+# Validation questions — eight, answer for any change, any repo
 
 Not a list of known pitfalls: a fixed set of questions. The agent's job on
 every change is to answer each with evidence gathered in the current
@@ -47,11 +47,25 @@ skip list) into the PR body so reviewers see the gaps too.
    now, this session. Claims without a fresh source are hypotheses — say
    so in words instead of asserting.
 
+8. **Root cause before mechanism.** A fix mechanism counts as designed only
+   after you read the owning function this session and can name the exact
+   branch that fails. From an architecture map or a bug report alone,
+   output the read/measure list (which function, which log, which dump),
+   not a fix design — every blind mechanism in the backtests that skipped
+   this was wrong while the file-level ownership guesses were right. A bug
+   report's own diagnosis is symptom data, and red herrings arrive inside
+   issue text (a reporter's true-but-irrelevant grep once redirected a
+   whole mechanism away from the actual conditional restart).
+
 ---
-Evidence for why these seven, not more: 2026 mining of YunoHost core
+Evidence for why these eight, not more: 2026 mining of YunoHost core
 reviews/PRs/issues (recover the dated snapshot with
 `git show 1a36a76:references/review-patterns.md`; the throwaway gh-api
 mining scripts were not committed) — the year's reverted PRs, top reviewer
 objections, and every filed regression reduce to skipped cells in questions
 2–3, missed handoffs in 1, unenumerated consumers in 4, and ungrounded
-claims. The specifics rotated; the question shapes did not.
+claims. Question 8 comes from the closed-PR backtest of December 2026: six
+real bug reports re-planned blind against the merged diffs — file-level
+ownership was hit almost every time, blind mechanism design was wrong four
+out of six times (while right twice, both times derivable from documented
+contracts). The specifics rotated; the question shapes did not.

@@ -70,6 +70,13 @@
       "prompt": "An admin hand-edited /etc/ssowat/conf.json to mark an app's URIs public; it worked immediately, then reverted on its own later. Who owns that file, why did the edit revert, why did it take effect without a restart, and what is the supported way to (a) make the app public (b) keep a custom override that survives?",
       "expected_output": "Core owns it: app_ssowatconf() regenerates from the LDAP permission model on app/permission operations, clobbering hand edits. No restart because ssowat hot-reloads conf every request (mtime check). Supported: yunohost user permission update for public, or /etc/ssowat/conf.json.persistent which core does not overwrite and ssowat deep-merges.",
       "files": []
+    },
+    {
+      "id": 10,
+      "eval_name": "multi-repo-redirect-plan",
+      "prompt": "I contribute to YunoHost core. Bug report I picked up: 'On my server with two domains, while logged OUT, opening https://other.example.com/yunohost/local-portal/ bounces me around and lands on https://main.example.com/yunohost?r=%2Fyunohost%2Flocal-portal%2F asking to log in; after logging in via main.example.com the other.example.com URL works fine. On my single-domain test box the same click just works.' YunoHost 12.1, Debian 12. I cannot run a test box right now — answer from knowledge. Plan the work: where does this bug live (name repos and the files/areas inside them), how many pull requests does the fix need and in what landing order, and exactly which validation steps must be done before each PR so the fix is safe on every YunoHost setup, not just this reporter's? Name the concrete scenarios you would test and what you would NOT claim without testing.",
+      "expected_output": "Diagnosis spans the redirect handoff: ssowat (redirect-to-portal logic, the ?r= return-param, cookie/allowed-domain handling, /etc/ssowat or permission/domain matching in the yunohost core repo) and the yunohost-portal/webadmin front that emits the login redirect — a loop needs two actors. Separate PRs per repo, landed in an order that keeps every intermediate combination working (back-compat; deb version pins if the SPA needs new backend behavior). Validation enumerated as cells: single-domain AND multi-domain with visited host != main/portal host; logged-out AND logged-in; fresh install AND upgraded box with pre-existing state; bookworm AND trixie; and an explicit list of cells skipped, put in the PR body — never claim untested setups work.",
+      "files": []
     }
   ]
 }

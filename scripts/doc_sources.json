@@ -1,0 +1,50 @@
+{
+ "repo": "YunoHost/doc",
+ "branch": "main",
+ "note": "Last-reviewed commit per doc page that a skill reference was distilled from. check_doc_sources.py flags pages with newer commits. Re-review the mapped skill file, then run check_doc_sources.py --update.",
+ "pages": {
+  "docs/dev/80.core/05.architecture.mdx": {
+   "last_reviewed_sha": "ddb9328f3338",
+   "last_reviewed_date": "2025-11-04T19:02:21Z",
+   "skill_files": [
+    "references/architecture.md"
+   ]
+  },
+  "docs/dev/80.core/10.devenv.mdx": {
+   "last_reviewed_sha": "ddb9328f3338",
+   "last_reviewed_date": "2025-11-04T19:02:21Z",
+   "skill_files": [
+    "references/devenv.md"
+   ]
+  },
+  "docs/dev/80.core/20.ynh_core.mdx": {
+   "last_reviewed_sha": "ddb9328f3338",
+   "last_reviewed_date": "2025-11-04T19:02:21Z",
+   "skill_files": [
+    "references/api-cli.md",
+    "SKILL.md"
+   ]
+  },
+  "docs/dev/80.core/25.ynh_admin.mdx": {
+   "last_reviewed_sha": "ddb9328f3338",
+   "last_reviewed_date": "2025-11-04T19:02:21Z",
+   "skill_files": [
+    "references/architecture.md"
+   ]
+  },
+  "docs/dev/80.core/forms.mdx": {
+   "last_reviewed_sha": "be10e0dd98d8",
+   "last_reviewed_date": "2026-09-05T08:03:46Z",
+   "skill_files": [
+    "references/forms.md"
+   ]
+  },
+  "docs/dev/80.core/maindomain.mdx": {
+   "last_reviewed_sha": "ddb9328f3338",
+   "last_reviewed_date": "2025-11-04T19:02:21Z",
+   "skill_files": [
+    "references/architecture.md"
+   ]
+  }
+ }
+}

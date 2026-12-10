@@ -16,9 +16,9 @@ environment, API/CLI, config-panel forms) plus a style audit of the live
 `YunoHost/yunohost` dev branch — tox/flake8/mypy/shellcheck/shfmt configs,
 CI workflows, and real code idioms.
 
-Sources: doc.yunohost.org/en/dev/core/ (all subpages) and the
-YunoHost/yunohost dev branch. Where docs and repo disagree, the repo wins
-and this skill says so.
+Sources: doc.yunohost.org/en/dev/core/ (all subpages — source files live in
+`YunoHost/doc` at `docs/dev/80.core/*.mdx`) and the YunoHost/yunohost dev
+branch. Where docs and repo disagree, the repo wins and this skill says so.
 
 MAINTENANCE: the canonical copy of this skill is github.com/quartztester/
 ynh-core-dev-skill; the local skills/devops/ynh-core-dev-skill is a git
@@ -27,7 +27,11 @@ clone of it. After editing the local SKILL.md, commit and push to that repo
 local-only edits are lost drift. `references/architecture.md` is a dated
 cache: before trusting a coupling claim in it, run
 `python3 scripts/check_architecture_facts.py` (read-only, unauthenticated)
-and re-trace anything it flags, updating doc and script together.
+and re-trace anything it flags, updating doc and script together. For the
+doc-derived references, `python3 scripts/check_doc_sources.py` reports
+whether `YunoHost/doc` pages changed since each reference was reviewed (and
+lists the commits); re-review the mapped files, then `--update` to
+re-baseline.
 
 ## Scope
 
@@ -211,3 +215,4 @@ Full type reference: references/forms.md.
 | references/style-python.md | Writing or reviewing any core Python |
 | references/style-bash.md | Writing or reviewing core bash (helpers, hooks, bin, debian) |
 | scripts/check_architecture_facts.py | Before citing architecture.md coupling claims, or to refresh them against the live dev branches |
+| scripts/check_doc_sources.py | Whether YunoHost/doc changed under a doc-derived reference since it was reviewed |

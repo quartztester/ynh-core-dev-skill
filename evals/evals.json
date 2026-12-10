@@ -26,7 +26,14 @@
       "id": 3,
       "eval_name": "branch-commit-pr",
       "prompt": "My fix is done: regenconf now removes a stale nginx conf file when a domain is deleted. Bug tracker issue is #2941. What exact branch name, commit message, and PR title do I use, and where does the PR end up merged? Give exact git commands.",
-      "expected_output": "Branch fix-2941-descriptive-slug; commit 'regenconf: ...' plain subsystem prefix, no bracket tags; PR title starts with [fix]; merges into unstable; draft PR acceptable.",
+      "expected_output": "Branch fix-2941-descriptive-slug; commit 'regenconf: ...' plain subsystem prefix, no [FIX]/[CAUSE]-style tags in the commit; PR title starts with [fix]; merges into dev — unstable/testing/stable are apt channels, not git branches; draft PR acceptable.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "eval_name": "portal-me-impact",
+      "prompt": "I contribute to YunoHost. I want the user portal to display each user's last login date: the API behind the portal should return it and the portal should render it. Which repos and files do I need to touch, and what could break across repos because of this change?",
+      "expected_output": "API side lives in the core repo (share/actionsmap-portal.yml route + portal handler in src/, data from LDAP/user.py), not in the portal repo; frontend change in yunohost-portal (composables/states.ts + page); i18n keys needed in two separate locale bundles (core locales/en.json and the portal's own); ssowat needs no change; core debian/control version pins matter when the SPA starts requiring the new field.",
       "files": []
     }
   ]

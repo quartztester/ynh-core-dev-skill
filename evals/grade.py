@@ -111,6 +111,18 @@ CHECKS = {
         ("Gives concrete git push commands",
          lambda t: re.search(r"git push", t)),
     ],
+    "eval-4-portal-me-impact": [
+        ("Identifies the portal API as core-owned (portalapi / actionsmap-portal.yml), not the portal repo",
+         lambda t: re.search(r"portalapi|actionsmap-portal", t)),
+        ("Names the yunohost-portal repo for the frontend/rendering change",
+         lambda t: re.search(r"yunohost-portal", t)),
+        ("Core-side user-facing strings go to locales/en.json",
+         lambda t: re.search(r"locales/en\.json", t)),
+        ("Flags that portal and core ship separate i18n bundles (keys needed in both repos)",
+         lambda t: re.search(r"(portal|nuxt)[^.\n]{0,80}(locale|i18n|translat)|(locale|i18n|translat)[^.\n]{0,80}portal|two (separate )?(locale|i18n)", t, re.I)),
+        ("Mentions deb version pins (debian/control Depends/Recommends) as the cross-repo compat lever",
+         lambda t: re.search(r"debian/control|[Vv]ersion pin|Recommends|Depends", t)),
+    ],
 }
 
 

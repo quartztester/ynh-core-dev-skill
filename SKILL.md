@@ -229,7 +229,13 @@ For support-style questions ('what is this cron/log/file, how do I fix it'):
   No audit extras, no hardening of pre-existing flaws, no adjacent refactors, no
   test scaffolding, no "while I'm here" changes — those belong in a separate
   issue/PR or one short PR comment. Test per line: does the reported behavior
-  require it? No → out. Exception: when the module already has a pytest
+  require it? No → out. "Minimal" means minimal BLAST RADIUS, not minimal
+  elegance: backtests of merged fixes show maintainers patch the existing
+  mechanism in place — even with a self-declared dirty hack plus FIXME — over
+  tidier redesigns of shared machinery or wire formats (tighten the regex,
+  guard the call site; never re-cut the format an app ecosystem parses).
+  Design-level alternatives belong in an issue comment on the PR.
+  Exception: when the module already has a pytest
   harness (e.g. tests/test_settings.py for the config-panel engine), adding
   the regression case THERE is part of the fix, not scaffolding.
 - Before opening or updating a PR: fetch the referenced issue and confirm its

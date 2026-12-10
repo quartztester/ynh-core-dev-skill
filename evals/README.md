@@ -27,6 +27,26 @@ Benchmark aggregation and the review viewer come from the
 [skill-creator](https://github.com/anthropics/skills/tree/main/skill-creator)
 tooling (out of scope here).
 
+## Isolation rules (a violated one voided a result)
+
+Backtest/eval agents must see ONLY their assigned tree. A closed-PR backtest
+case was invalidated when an agent diffed a pre-existing clone elsewhere in
+the workspace that happened to contain the fixed line — an oracle. Wall
+agents from all other clones, cached ground-truth JSON, and prior eval
+workspaces; name those exact paths as off-limits in the task context, and
+verify the pre-fix tree with a reverse-grep of the fix's distinctive lines
+before dispatching.
+
+## Closed-PR backtest, Dec 2026 (backtest2)
+
+Seven valid cases (one voided per above): agents investigated
+`merge_commit^1` worktrees of real merged fixes across all five core repos.
+Root cause found 7/7 with code access (vs 0/4 in blind from-report plans) —
+this is what motivated validation-checklist Q8. Fix design: 3 matched the
+maintainer (1 byte-level), 2 chose a valid but different layer, 2
+over-reached (wire-format change / shared-machinery guard) where the
+maintainer patched in place — encoded as the blast-radius rule in SKILL.md.
+
 ## v1.0.0 results
 
 - 28 graded runs across 2 models (glm-5.3-w4a8, qwen3-8-flash-next)

@@ -1,7 +1,14 @@
 ---
 name: ynh-core-dev-skill
-description: Use for any task or PR link to a github.com/YunoHost repo.
+description: >-
+  Use for any task touching YunoHost core: a github.com/YunoHost repo or PR
+  link, core dev (yunohost CLI/API, actionsmap, Python src/, bash helpers,
+  hooks, regenconf, ssowat, portal, admin, moulinette), or YunoHost-org
+  contribution conventions.
 license: AGPL-3.0
+metadata:
+  author: quartztester
+  version: "1.1"
 ---
 
 # YunoHost core development

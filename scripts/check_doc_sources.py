@@ -12,6 +12,7 @@ Usage: python3 scripts/check_doc_sources.py [--update]
 
 import json
 import sys
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -33,14 +34,23 @@ def main():
     pages = man["pages"]
 
     def latest(path):
-        return get(f"{API}?path={path}&per_page=1")[0]
+        try:
+            return get(f"{API}?path={path}&per_page=1")[0]
+        except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, OSError):
+            # network/rate-limit failure is NOT staleness (see loop step 0)
+            return None
 
     with ThreadPoolExecutor(max_workers=6) as pool:
         results = dict(zip(pages.keys(), pool.map(latest, pages.keys())))
 
-    drifted = []
+    drifted, unknown = [], []
     for path, commit in results.items():
         entry = pages[path]
+        if commit is None:
+            unknown.append(path)
+            print(f"UNKNOWN {path} (network/rate limit — not staleness; treat "
+                  f"reference claims as unverified, retry later)")
+            continue
         if commit["sha"].startswith(entry["last_reviewed_sha"][:12]) or \
            entry["last_reviewed_sha"].startswith(commit["sha"][:12]):
             print(f"OK      {path}")
@@ -57,13 +67,18 @@ def main():
 
     if update:
         for path, commit in results.items():
+            if commit is None:
+                print(f"NOT RE-BASELINED {path} (no live data — never baseline on UNKNOWN)")
+                continue
             pages[path]["last_reviewed_sha"] = commit["sha"][:12]
             pages[path]["last_reviewed_date"] = commit["commit"]["committer"]["date"]
         MANIFEST.write_text(json.dumps(man, indent=1) + "\n")
         print("manifest re-baselined to current HEADs"
               + (" -- ASSUMES drifted pages were re-reviewed first" if drifted else ""))
 
-    print(f"{len(pages) - len(drifted)}/{len(pages)} doc source pages unchanged since review")
+    checked = len(pages) - len(unknown)
+    print(f"{checked - len(drifted)}/{checked} reachable doc pages unchanged since review"
+          + (f" ({len(unknown)} UNKNOWN)" if unknown else ""))
     return 1 if drifted else 0
 
 

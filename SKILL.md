@@ -1,10 +1,6 @@
 ---
 name: ynh-core-dev-skill
-description: >-
-  Use for any task touching YunoHost core: a github.com/YunoHost repo or PR
-  link, core dev (yunohost CLI/API, actionsmap, Python src/, bash helpers,
-  hooks, regenconf, ssowat, portal, admin, moulinette), or YunoHost-org
-  contribution conventions.
+description: Use for any YunoHost core repo or PR (dev, style, impact).
 license: AGPL-3.0
 metadata:
   author: quartztester
@@ -47,9 +43,9 @@ moulinette, ssowat, yunohost-portal, yunohost-admin.
 App packaging (`*_ynh`) is out of scope; different helper set and rules.
 Other YunoHost-org repos (e.g. appstore) are neither: core machinery
 (`locales/en.json`, actionsmap, helpers, `YunohostError`) does not exist
-there — apply only the transferable rules (PR title `[enh]`/`[fix]`,
-branch naming, comment discipline), and grade commit/formatting style
-against that repo's own `git log` and CI workflows, which win per the
+there — apply only the transferable rules (match the repo's own recent PR
+title and branch naming, comment discipline), and grade commit/formatting
+style against that repo's own `git log` and CI workflows, which win per the
 meta-rule.
 
 ## The loop
@@ -79,14 +75,13 @@ meta-rule.
    and verify the documented outcome. Visual/web changes count equally — docs
    site, landing page, app catalog (apps.yunohost.org), admin UI, portal: run
    the site locally and LOOK at it in a real browser (headless screenshot) to
-   confirm the rendered result; a passing build or a curl'd 200 is not visual
-   is not visual validation. Reproduce the bug on the unpatched build first,
+   confirm the rendered result; a passing build or a curl'd 200 is not
+   visual validation. Reproduce the bug on the unpatched build first,
    then show the patched build fixing it — a fix never tested against a
    reproduced bug is a guess. `ynh-dev use-git <repo>` live-mounts the source in
    the container; static frontends (portal) can be tested by replacing their
-   deb-served static dir. arm64 hosts:
-   YunoHost's Incus images are amd64-only — install YunoHost from the
-   install_script into a Debian arm64 system container instead.
+   deb-served static dir. arm64 host: no YunoHost Incus image exists — see
+   references/devenv.md for the install_script path.
    Then answer every question in references/validation-checklist.md with
    current-session evidence; cells you skipped go in the PR body.
 7. Branch, commit, PR per the contribution workflow (below)

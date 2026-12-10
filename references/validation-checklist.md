@@ -2,9 +2,11 @@
 
 Not a list of known pitfalls: a fixed set of questions. The agent's job on
 every change is to answer each with evidence gathered in the current
-session, and to state which cells were skipped. "I observed no failure" is
-not an answer — an untested cell is unknown, not passing. Feed the answers
-(or the skip list) into the PR body so reviewers see the gaps too.
+session, and to state which cells were skipped. "I observed no
+failure" is not an answer — an untested cell is unknown, not passing. Fill
+gaps by testing; never by widening the claim (a change verified at one
+point of the space is verified at that point only). Feed the answers (or the
+skip list) into the PR body so reviewers see the gaps too.
 
 1. **Flow.** Which end-to-end flow(s) from architecture.md does this code
    sit inside? Did you exercise the flow through every actor in it, not
@@ -47,8 +49,9 @@ not an answer — an untested cell is unknown, not passing. Feed the answers
 
 ---
 Evidence for why these seven, not more: 2026 mining of YunoHost core
-reviews/PRs/issues — the year's reverted PRs, top reviewer objections, and
-every filed regression reduce to skipped cells in questions 2–3, missed
-handoffs in 1, unenumerated consumers in 4, and ungrounded claims. The
-specifics rotated; the question shapes did not. (The dated corpus mining
-lives in this skill's git history; rerun it before re-deriving counts.)
+reviews/PRs/issues (recover the dated snapshot with
+`git show 1a36a76:references/review-patterns.md`; the throwaway gh-api
+mining scripts were not committed) — the year's reverted PRs, top reviewer
+objections, and every filed regression reduce to skipped cells in questions
+2–3, missed handoffs in 1, unenumerated consumers in 4, and ungrounded
+claims. The specifics rotated; the question shapes did not.

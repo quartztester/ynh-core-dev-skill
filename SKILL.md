@@ -87,6 +87,8 @@ meta-rule.
    deb-served static dir. arm64 hosts:
    YunoHost's Incus images are amd64-only — install YunoHost from the
    install_script into a Debian arm64 system container instead.
+   Then answer every question in references/validation-checklist.md with
+   current-session evidence; cells you skipped go in the PR body.
 7. Branch, commit, PR per the contribution workflow (below)
 
 ## The meta-rule (read before writing any code)
@@ -252,4 +254,4 @@ Full type reference: references/forms.md.
 | references/style-bash.md | Writing or reviewing core bash (helpers, hooks, bin, debian) |
 | scripts/check_architecture_facts.py | Before citing architecture.md coupling claims, or to refresh them against the live dev branches |
 | scripts/check_doc_sources.py | Whether YunoHost/doc changed under a doc-derived reference since it was reviewed |
-| references/review-patterns.md | Before opening a PR: what reviewers punished and what got PRs rejected (mined 2026 data, dated snapshot) |
+| references/validation-checklist.md | Before claiming any change works or opening any PR: the seven questions every change must answer with this-session evidence |

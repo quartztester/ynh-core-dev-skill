@@ -20,6 +20,12 @@ Sources: doc.yunohost.org/en/dev/core/ (all subpages) and the
 YunoHost/yunohost dev branch. Where docs and repo disagree, the repo wins
 and this skill says so.
 
+MAINTENANCE: the canonical copy of this skill is github.com/quartztester/
+ynh-core-dev-skill; the local skills/devops/ynh-core-dev-skill is a git
+clone of it. After editing the local SKILL.md, commit and push to that repo
+(quartztester noreply identity) — quartz reviews skill changes on GitHub and
+local-only edits are lost drift.
+
 ## Scope
 
 Core repos: `YunoHost/yunohost` (main target) and its satellites —
@@ -195,7 +201,7 @@ Full type reference: references/forms.md.
 
 | File | Read when |
 |---|---|
-| references/architecture.md | Figuring out which component/repo owns a change; main-domain concept |
+| references/architecture.md | Figuring out which component/repo owns a change; cross-repo impact map (packaging + runtime contracts); main-domain concept |
 | references/devenv.md | Setting up Incus, images, ynh-dev; installing custom/unreleased versions |
 | references/api-cli.md | Adding or changing a CLI command / API route; actionsmap structure |
 | references/forms.md | Writing config panel TOML; option types and properties |

@@ -133,6 +133,22 @@ breaks; never hand-wrap to match.
   `dict[str, Any]`, `TypedDict` for `*_list`/`*_info` return shapes).
 - After editing the actionsmap or Python code in a dev container:
   `systemctl restart yunohost-api` (then re-auth in the web interface).
+- Changes touching on-disk state or running services must declare and be
+  tested against the **pre-existing install** path (apt upgrade on a box
+  that already has the old state), not only a fresh install — reviewers
+  ask this on most such PRs. Migrations especially: test running the new
+  migration on an instance that already went through the previous ones and
+  on a fresh install, in the order they execute.
+- Core must work on **bookworm and trixie simultaneously**, plus whatever
+  YunoHost versions a change gets cherry-picked to. Debian-version-dependent
+  behavior is a recurring review finding (sshd permission enforcement,
+  postfix warnings differ). State which combinations you exercised.
+- Check service state with `systemctl is-active` on the **effective** unit —
+  services.yml maps some services to instantiated units via
+  `actual_systemd_service` (e.g. postgresql → `postgresql@<ver>-main`);
+  `pgrep` and the wrapper name can both lie. And never assume regen-conf
+  has run recently: pending state can persist arbitrarily long, so a fix
+  living in a conf_regen hook is not time-bounded.
 
 ## Where things live in YunoHost/yunohost
 
@@ -179,11 +195,14 @@ For support-style questions ('what is this cron/log/file, how do I fix it'):
   - feature: `enh-ISSUENUMBER-name-of-feature`
   - bugfix: `fix-ISSUENUMBER-description-of-fix`
   - issue number optional (bug tracker: YunoHost/issues).
-- PR title starts with `[fix]` or `[enh]`. Draft PR is fine when seeking
-  feedback. After review the PR merges into `dev` — the repo's default
-  branch (the docs' "merged in unstable" is stale: no `unstable` git branch
-  exists; `unstable`/`testing`/`stable` are the apt package channels fed by
-  `dev`).
+- PR titles: both styles live in 2026 — the majority of merged core PRs use a
+  plain description; `[fix]`/`[enh]` prefixes are common from some
+  contributors and still accepted. Check the repo's recent merged PRs and
+  match; never put bracket tags in the commit message itself (see below).
+  Draft PR is fine when seeking feedback. After review the PR merges into
+  `dev` — the repo's default branch (the docs' "merged in unstable" is
+  stale: no `unstable` git branch exists; `unstable`/`testing`/`stable` are
+  the apt package channels fed by `dev`).
 - Commit style: `subsystem: Short plain description` — `locales:`,
   `debian:`, `pyproject:`, `maintenance:`, `tools:`, sentence case, short
   plain sentences. Old `[fix]`/`[misc]` bracket tags exist in history; the
@@ -233,3 +252,4 @@ Full type reference: references/forms.md.
 | references/style-bash.md | Writing or reviewing core bash (helpers, hooks, bin, debian) |
 | scripts/check_architecture_facts.py | Before citing architecture.md coupling claims, or to refresh them against the live dev branches |
 | scripts/check_doc_sources.py | Whether YunoHost/doc changed under a doc-derived reference since it was reviewed |
+| references/review-patterns.md | Before opening a PR: what reviewers punished and what got PRs rejected (mined 2026 data, dated snapshot) |

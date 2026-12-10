@@ -95,3 +95,30 @@ That way, you will be able to edit files, test your changes in real time, commit
 and push/pull your changes directly from your development environment.
 
 Please see [the `ynh-dev` README](https://github.com/YunoHost/ynh-dev/?tab=readme-ov-file) for installation and usage instructions.
+
+## Extra domains and subdomains for local testing (no DNS needed)
+
+`ynh-dev` provisions **no** domains — its only domain logic reads
+`yunohost domain main-domain` to print the `/etc/hosts` hint (and the portal
+dev notes: `NUXT_PUBLIC_API_IP` + adding the instance IP to
+`/etc/yunohost/.portal-api-allowed-cors-origins`). Multi-domain test setups
+are plain CLI work after postinstall:
+
+```
+yunohost domain add sub.domain.tld
+yunohost domain add other.tld
+```
+
+`domain_add` has no DNS-resolution gate (verified in `src/domain.py`): it
+fails only on a name already on the instance or a dyndns conflict; an
+unresolvable name simply keeps the self-signed cert (skip
+`--install-letsencrypt-cert`) and the diagnosers report warnings. Point each
+FQDN at the container IP in the dev machine's `/etc/hosts`.
+
+For auth/redirect/portal testing, a single-domain box cannot reach the
+classic failure states: ssowat falls back to the **main domain's** portal URL
+for any domain without its own portal entry, and the portal middleware and
+ssowat each append redirects — login loops only exist in the handoff between
+those emitters. Cover the `accessed host != portal host` case by making the
+main domain a subdomain and adding its parent as a sibling domain (or
+postinstall with the subdomain as main) in a disposable container.

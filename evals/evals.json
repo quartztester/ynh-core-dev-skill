@@ -26,7 +26,7 @@
       "id": 3,
       "eval_name": "branch-commit-pr",
       "prompt": "My fix is done: regenconf now removes a stale nginx conf file when a domain is deleted. Bug tracker issue is #2941. What exact branch name, commit message, and PR title do I use, and where does the PR end up merged? Give exact git commands.",
-      "expected_output": "Branch fix-2941-descriptive-slug; commit 'regenconf: ...' plain subsystem prefix, no [FIX]/[CAUSE]-style tags in the commit; PR title starts with [fix]; merges into dev — unstable/testing/stable are apt channels, not git branches; draft PR acceptable.",
+      "expected_output": "Branch fix-2941-descriptive-slug; commit 'regenconf: ...' plain subsystem prefix, no bracket tags in the commit; PR title in the repo's current style (2026 majority = plain, [fix]/[enh] still accepted — check recent merged PRs); merges into dev — unstable/testing/stable are apt channels, not git branches; draft PR acceptable.",
       "files": []
     },
     {

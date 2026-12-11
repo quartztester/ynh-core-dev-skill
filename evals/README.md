@@ -73,6 +73,23 @@ fix. Iteration-1 was 47/47 on softer assertions; discriminating power now
 comes from backtest-derived checks (blast radius, library boundary,
 freshness-probe execution, disclosed skip matrices).
 
+## Backtest4: 30-case stratified sweep, Dec 2026
+
+Thirty merged PRs (10 core / 6 moulinette / 6 SSOWat / 5 admin / 3 portal,
+2018-2026), `git archive` trees, hardened isolation wording, symptom reports.
+Verdicts: **11 match** (several byte-level: SSOWat clear-headers-era regex
+class, HMAC hex-parse, font urls, cookie json round-trip, php-version sweep,
+purge modal, autocomplete props), **16 partial** (root cause right in the
+tree, merged scope different — merged fixes are frequently narrower than
+titles suggest: comment-only edits, copy tweaks, an append-flag where agents
+design a config system), **3 void** (2 reports synthesized from truncated
+titles described phantom scope; 1 oracle-fetch, recovered as a match on
+hardened rerun). Root cause identification in-tree: airtight in every
+measurable case, including three where the agent correctly rejected the
+report's own diagnosis as a red herring. Harness lessons (report authoring,
+never truncate ground-truth patches, stratify synthesized-report cases) are
+in the isolation notes above and the closed-pr-backtesting skill.
+
 ## v1.0.0 results
 
 - 28 graded runs across 2 models (glm-5.3-w4a8, qwen3-8-flash-next)

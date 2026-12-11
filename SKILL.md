@@ -4,7 +4,7 @@ description: Use for any YunoHost core repo or PR (dev, style, impact).
 license: AGPL-3.0
 metadata:
   author: quartztester
-  version: "1.1"
+  version: "1.2"
 ---
 
 # YunoHost core development

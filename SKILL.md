@@ -202,10 +202,11 @@ For support-style questions ('what is this cron/log/file, how do I fix it'):
   - feature: `enh-ISSUENUMBER-name-of-feature`
   - bugfix: `fix-ISSUENUMBER-description-of-fix`
   - issue number optional (bug tracker: YunoHost/issues).
-- PR titles: both styles live in 2026 — the majority of merged core PRs use a
-  plain description; `[fix]`/`[enh]` prefixes are common from some
-  contributors and still accepted. Check the repo's recent merged PRs and
-  match; never put bracket tags in the commit message itself (see below).
+- PR titles: run `gh pr list -R <repo> --state merged --limit 20` (or the
+  repo's merged-PR page) and COPY the dominant current style — do not quote
+  this skill's 2026 snapshot as authority; it is itself a stale cache.
+  Historically both plain titles and `[fix]`/`[enh]` prefixes have merged.
+  Never put bracket tags in the commit message itself (see below).
   Draft PR is fine when seeking feedback. After review the PR merges into
   `dev` — the repo's default branch (the docs' "merged in unstable" is
   stale: no `unstable` git branch exists; `unstable`/`testing`/`stable` are

@@ -40,6 +40,11 @@ re-baseline.
 
 Core repos: `YunoHost/yunohost` (main target) and its satellites —
 moulinette, ssowat, yunohost-portal, yunohost-admin.
+Moulinette is a GENERIC library, not a YunoHost policy holder: fixes there
+thread values (umask, paths, defaults) as parameters from the yunohost call
+sites; hardcoding YunoHost policy constants inside moulinette is the wrong
+layer (merged umask fix = `umask=None` params through interfaces, not a
+library constant).
 App packaging (`*_ynh`) is out of scope; different helper set and rules.
 Other YunoHost-org repos (e.g. appstore) are neither: core machinery
 (`locales/en.json`, actionsmap, helpers, `YunohostError`) does not exist

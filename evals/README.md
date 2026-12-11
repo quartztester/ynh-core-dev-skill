@@ -35,17 +35,25 @@ the workspace that happened to contain the fixed line — an oracle. Wall
 agents from all other clones, cached ground-truth JSON, and prior eval
 workspaces; name those exact paths as off-limits in the task context, and
 verify the pre-fix tree with a reverse-grep of the fix's distinctive lines
-before dispatching.
+before dispatching. NOTE: git worktrees share the object DB and remote refs
+— `git log --grep` inside one surfaced a later fix's commit subject. For
+full isolation export the tree with `git archive <sha> | tar -x` and forbid
+git entirely.
 
-## Closed-PR backtest, Dec 2026 (backtest2)
+## Closed-PR backtest, Dec 2026 (backtest2 + backtest3)
 
-Seven valid cases (one voided per above): agents investigated
-`merge_commit^1` worktrees of real merged fixes across all five core repos.
-Root cause found 7/7 with code access (vs 0/4 in blind from-report plans) —
-this is what motivated validation-checklist Q8. Fix design: 3 matched the
-maintainer (1 byte-level), 2 chose a valid but different layer, 2
-over-reached (wire-format change / shared-machinery guard) where the
-maintainer patched in place — encoded as the blast-radius rule in SKILL.md.
+Eleven valid cases (one voided per above): agents investigated
+`merge_commit^1` trees of real merged fixes across all five core repos.
+Root cause found 11/11 with code access (vs 0/4 in blind from-report plans) —
+this is what motivated validation-checklist Q8. Fix design: 6 matched the
+maintainer (3 byte-level, incl. a Lua clear_headers restructure planned
+verbatim), 2 chose a valid but different layer, 2 over-reached
+(wire-format change / shared-machinery guard) where the maintainer patched
+in place — encoded as the blast-radius rule in SKILL.md. One case
+(moulinette umask) diverged on the library/app boundary — encoded as the
+moulinette-parameter rule. One case flipped the other way: the agent's
+autofill fix avoided the landmine that the MERGED admin#673 submit-sync loop
+later sprouted as the #679 checkbox regression.
 
 ## v1.0.0 results
 

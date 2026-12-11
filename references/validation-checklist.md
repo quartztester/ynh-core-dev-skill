@@ -23,7 +23,11 @@ skip list) into the PR body so reviewers see the gaps too.
 3. **Machine state.** Which box did you observe: fresh install vs box
    carrying pre-existing state vs mid/post-migration? Which Debian
    release(s)? Which domain topology (single vs multi-domain; host being
-   visited ≠ main/portal host)? A change verified on one point of this
+   visited ≠ main/portal host)? If the buggy release already shipped,
+   "box broken BY that release" is a machine state of its own: the merged
+   fixes usually self-heal damaged boxes (e.g. unmasking units the buggy
+   version masked) — a fix that only prevents new damage leaves current
+   victims broken. A change verified on one point of this
    space is verified at one point, not in general — reviewers and bug
    reporters live on the other points.
 

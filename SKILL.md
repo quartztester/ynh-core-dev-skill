@@ -48,7 +48,10 @@ library constant).
 Vue frontends (admin/portal): bulk DOM→state sync loops (e.g. recovering
 password-manager autofill values at submit) must special-case checkbox/radio
 inputs — DOM `checked`, not `value`; admin's merged submit-sync loop (#673)
-sprouted exactly that checkbox regression (#679).
+sprouted exactly that checkbox regression (#679). Never silence a failing
+fetch with `.catch(() => {})` — the merged pattern for optional-panel
+failures (admin config panel) is a scoped inline error block with its own
+i18n keys; suppress makes bugs undiagnosable for users and reviewers.
 App packaging (`*_ynh`) is out of scope; different helper set and rules.
 Other YunoHost-org repos (e.g. appstore) are neither: core machinery
 (`locales/en.json`, actionsmap, helpers, `YunohostError`) does not exist

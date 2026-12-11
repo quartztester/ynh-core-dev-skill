@@ -41,7 +41,12 @@ full isolation export the tree with `git archive <sha> | tar -x` and forbid
 git entirely.
 Dispatch prompts for eval runs must be copied VERBATIM from evals.json —
 one hand-paraphrased prompt invalidated two graded assertions (checks
-tested a scenario the agent was never given).
+tested a scenario the agent was never given). Symptom reports for backtest
+cases must be written from the FULL PR title and the PR body after skimming
+the diff's intent — one report fabricated from a truncated title described
+the opposite of what the PR fixed, voiding the case (SSOWat#191: merged fix
+blocked redirects TO unmanaged domains; report claimed unmanaged-domain
+requests were swallowed).
 
 ## Closed-PR backtest, Dec 2026 (backtest2 + backtest3)
 

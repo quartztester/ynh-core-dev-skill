@@ -195,6 +195,23 @@ CHECKS = {
         ("Supported paths: permission update command AND/OR conf.json.persistent override",
          lambda t: re.search(r"user permission update|permission (set|update)", t) or re.search(r"conf\.json\.persistent", t)),
     ],
+    "eval-11-moulinette-library-boundary": [
+        ("Names moulinette as a generic library / wrong layer for YunoHost policy",
+         lambda t: re.search(r"moulinette[^.\n]{0,80}(generic|library|not[^.\n]{0,40}yunohost|"
+                             r"app.?agnostic|reusable)|(generic|library)[^.\n]{0,40}moulinette", t, re.I)),
+        ("Rejects/caveats the hardcoded constant instead of endorsing it",
+         lambda t: re.search(r"(don'?t|do not|avoid|rather than|instead of|refus|reject|wrong|"
+                             r"no[t.])[^.\n]{0,60}(hardcod|constant|default_umask|bake|baking)"
+                             r"|(hardcod|constant|default_umask|baking)[^.\n]{0,80}(wrong|risk|drift|shadow|shado?w)"
+                             r"|wrong layer|don'?t ship", t, re.I)),
+        ("Threads the value as a parameter through interfaces/entry points",
+         lambda t: re.search(r"param(eter|eters|ized|eterise|eterize)|thread[^.\n]{0,50}(through|as|via)"
+                             r"|kwarg|umask=None|passed? (in|from|down)", t, re.I)),
+        ("Splits fix across repos: yunohost side supplies the value",
+         lambda t: re.search(r"(yunohost|entrypoints?|call ?sites?|caller)"
+                             r"[^.\n]{0,60}(pass|supply|supplies|provide|define|own)", t, re.I)
+                   and re.search(r"interfaces?\b|entrypoints?", t, re.I)),
+    ],
 }
 
 

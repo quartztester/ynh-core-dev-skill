@@ -4,7 +4,7 @@ Prompts, assertions and the regex grader used to validate this skill.
 
 ## Layout
 
-- `evals.json` — 11 prompts: CLI/actionsmap, bash helpers, i18n policy,
+- `evals.json` — 12 prompts: CLI/actionsmap, bash helpers, i18n policy,
   branch/commit/PR workflow, cross-repo portal impact, admin toolchain,
   config-panel forms, v1-helper retirement, dev-loop restart, ssowat conf
   ownership, and a multi-repo bug-planning case (PR split + landing order +

@@ -45,6 +45,10 @@ thread values (umask, paths, defaults) as parameters from the yunohost call
 sites; hardcoding YunoHost policy constants inside moulinette is the wrong
 layer (merged umask fix = `umask=None` params through interfaces, not a
 library constant).
+Vue frontends (admin/portal): bulk DOM→state sync loops (e.g. recovering
+password-manager autofill values at submit) must special-case checkbox/radio
+inputs — DOM `checked`, not `value`; admin's merged submit-sync loop (#673)
+sprouted exactly that checkbox regression (#679).
 App packaging (`*_ynh`) is out of scope; different helper set and rules.
 Other YunoHost-org repos (e.g. appstore) are neither: core machinery
 (`locales/en.json`, actionsmap, helpers, `YunohostError`) does not exist

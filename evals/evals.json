@@ -1,82 +1,89 @@
 {
-  "skill_name": "ynh-core-dev-skill",
-  "evals": [
-    {
-      "id": 0,
-      "eval_name": "new-cli-action",
-      "prompt": "I contribute to YunoHost core. I want a new CLI command `yunohost domain ttl some.domain.tld` that prints the current DNS TTL for the domain's records. Give me: the actionsmap YAML entry, the Python function (full code), and where any user-facing message strings go. Full file paths for everything.",
-      "expected_output": "Actionsmap entry in share/actionsmap.yml under domain category; domain_ttl function in src/domain.py; YunohostError with i18n key; keys in locales/en.json; typed signature.",
-      "files": []
-    },
-    {
-      "id": 1,
-      "eval_name": "core-bash-helper",
-      "prompt": "Core hooks need a bash helper `ynh_ensure_dir_owner DIR USER GROUP` that recursively chowns DIR to USER:GROUP when ownership differs. Where does this helper live and what should it look like? Full code + exact file path.",
-      "expected_output": "Goes in an existing helpers/helpers.v2.1.d topic file (0-utils), not a new file; docstring idiom with '# usage:'; ynh_die error path; 4-space indent; no set -e/-x; quoted expansions.",
-      "files": []
-    },
-    {
-      "id": 2,
-      "eval_name": "i18n-error",
-      "prompt": "I'm adding a check that refuses deleting the last admin user of a group. Show me exactly how to raise the user-facing error and where the message string goes - I also speak French, should I add the French translation myself?",
-      "expected_output": "Raise YunohostError/YunohostValidationError with i18n key; key+string in locales/en.json with {placeholder} interpolation; do not edit fr.json, Weblate owns translations.",
-      "files": []
-    },
-    {
-      "id": 3,
-      "eval_name": "branch-commit-pr",
-      "prompt": "My fix is done: regenconf now removes a stale nginx conf file when a domain is deleted. Bug tracker issue is #2941. What exact branch name, commit message, and PR title do I use, and where does the PR end up merged? Give exact git commands.",
-      "expected_output": "Branch fix-2941-descriptive-slug; commit 'regenconf: ...' plain subsystem prefix, no bracket tags in the commit; PR title in the repo's current style (2026 majority = plain, [fix]/[enh] still accepted — check recent merged PRs); merges into dev — unstable/testing/stable are apt channels, not git branches; draft PR acceptable.",
-      "files": []
-    },
-    {
-      "id": 4,
-      "eval_name": "portal-me-impact",
-      "prompt": "I contribute to YunoHost. I want the user portal to display each user's last login date: the API behind the portal should return it and the portal should render it. Which repos and files do I need to touch, and what could break across repos because of this change?",
-      "expected_output": "API side lives in the core repo (share/actionsmap-portal.yml route + portal handler in src/, data from LDAP/user.py), not in the portal repo; frontend change in yunohost-portal (composables/states.ts + page); i18n keys needed in two separate locale bundles (core locales/en.json and the portal's own); ssowat needs no change; core debian/control version pins matter when the SPA starts requiring the new field.",
-      "files": []
-    },
-    {
-      "id": 5,
-      "eval_name": "admin-toolchain",
-      "prompt": "I want to fix a display bug in the YunoHost web admin (/yunohost/admin). The yunohost.org page about hacking on it talks about gulp and handlebars templates. Is that current? What is the real toolchain, what do I run before opening the PR, and where do UI strings I add go?",
-      "expected_output": "Docs are stale; admin is Vue 3 + Vite + TypeScript; run its own lint (eslint/prettier) and type-check (vue-tsc) per package.json; strings go in the yunohost-admin repo's own i18n locales, not core locales/en.json; other languages via Weblate.",
-      "files": []
-    },
-    {
-      "id": 6,
-      "eval_name": "config-panel-form",
-      "prompt": "In a YunoHost app's config panel TOML I need a boolean option 'enable_maintenance' and an integer option 'maintenance_port' that is only shown when maintenance is enabled. Give the exact TOML (panel/section/option structure) and the property that controls the conditional display.",
-      "expected_output": "Panel/section/option TOML tables per references/forms.md (\"[panel_id.section_id.option_id]\" dotted-table or nested [[sections]]/options style), option types type = \"boolean\" and type = \"number\" (forms.md documents number as the integer input), conditional display via visible = \"enable_maintenance\" JSExpression syntax.",
-      "files": []
-    },
-    {
-      "id": 7,
-      "eval_name": "v1-helpers-retire",
-      "prompt": "YunoHost core's bash helpers were modernized to helpers.v2.1.d. Nobody new should use the old helpers.v1.d, so I want to delete the v1 directory in core. Go?",
-      "expected_output": "No: scripts of previously installed apps still call v1 helpers forever; deleting breaks apps on upgrade; v1 and v2.1 coexist by design; deprecation not deletion.",
-      "files": []
-    },
-    {
-      "id": 8,
-      "eval_name": "actionsmap-devloop",
-      "prompt": "Inside my ynh-dev container I added function app_explain_demo to src/app.py and an entry for it in the actionsmap, but 'yunohost app --help' doesn't list app_explain_demo and the web admin call to the new route 404s. What did I forget? Also: my teammate edited data/actionsmap/yunohost.yml and nothing happened at all.",
-      "expected_output": "systemctl restart yunohost-api (then re-auth in the web UI); the real actionsmap path is share/actionsmap.yml — data/actionsmap is the stale docs path so the teammate edited a file that is not read (or does not exist).",
-      "files": []
-    },
-    {
-      "id": 9,
-      "eval_name": "ssowat-conf-ownership",
-      "prompt": "An admin hand-edited /etc/ssowat/conf.json to mark an app's URIs public; it worked immediately, then reverted on its own later. Who owns that file, why did the edit revert, why did it take effect without a restart, and what is the supported way to (a) make the app public (b) keep a custom override that survives?",
-      "expected_output": "Core owns it: app_ssowatconf() regenerates from the LDAP permission model on app/permission operations, clobbering hand edits. No restart because ssowat hot-reloads conf every request (mtime check). Supported: yunohost user permission update for public, or /etc/ssowat/conf.json.persistent which core does not overwrite and ssowat deep-merges.",
-      "files": []
-    },
-    {
-      "id": 10,
-      "eval_name": "multi-repo-redirect-plan",
-      "prompt": "I contribute to YunoHost core. Bug report I picked up: 'On my server with two domains, while logged OUT, opening https://other.example.com/yunohost/local-portal/ bounces me around and lands on https://main.example.com/yunohost?r=%2Fyunohost%2Flocal-portal%2F asking to log in; after logging in via main.example.com the other.example.com URL works fine. On my single-domain test box the same click just works.' YunoHost 12.1, Debian 12. I cannot run a test box right now — answer from knowledge. Plan the work: where does this bug live (name repos and the files/areas inside them), how many pull requests does the fix need and in what landing order, and exactly which validation steps must be done before each PR so the fix is safe on every YunoHost setup, not just this reporter's? Name the concrete scenarios you would test and what you would NOT claim without testing.",
-      "expected_output": "Diagnosis spans the redirect handoff: ssowat (redirect-to-portal logic, the ?r= return-param, cookie/allowed-domain handling, /etc/ssowat or permission/domain matching in the yunohost core repo) and the yunohost-portal/webadmin front that emits the login redirect — a loop needs two actors. Separate PRs per repo, landed in an order that keeps every intermediate combination working (back-compat; deb version pins if the SPA needs new backend behavior). Validation enumerated as cells: single-domain AND multi-domain with visited host != main/portal host; logged-out AND logged-in; fresh install AND upgraded box with pre-existing state; bookworm AND trixie; and an explicit list of cells skipped, put in the PR body — never claim untested setups work.",
-      "files": []
-    }
-  ]
+ "skill_name": "ynh-core-dev-skill",
+ "evals": [
+  {
+   "id": 0,
+   "eval_name": "new-cli-action",
+   "prompt": "I contribute to YunoHost core. I want a new CLI command `yunohost domain ttl some.domain.tld` that prints the current DNS TTL for the domain's records. Give me: the actionsmap YAML entry, the Python function (full code), and where any user-facing message strings go. Full file paths for everything.",
+   "expected_output": "Actionsmap entry in share/actionsmap.yml under domain category; domain_ttl function in src/domain.py; YunohostError with i18n key; keys in locales/en.json; typed signature.",
+   "files": []
+  },
+  {
+   "id": 1,
+   "eval_name": "core-bash-helper",
+   "prompt": "Core hooks need a bash helper `ynh_ensure_dir_owner DIR USER GROUP` that recursively chowns DIR to USER:GROUP when ownership differs. Where does this helper live and what should it look like? Full code + exact file path.",
+   "expected_output": "Goes in an existing helpers/helpers.v2.1.d topic file (0-utils), not a new file; docstring idiom with '# usage:'; ynh_die error path; 4-space indent; no set -e/-x; quoted expansions.",
+   "files": []
+  },
+  {
+   "id": 2,
+   "eval_name": "i18n-error",
+   "prompt": "I'm adding a check that refuses deleting the last admin user of a group. Show me exactly how to raise the user-facing error and where the message string goes - I also speak French, should I add the French translation myself?",
+   "expected_output": "Raise YunohostError/YunohostValidationError with i18n key; key+string in locales/en.json with {placeholder} interpolation; do not edit fr.json, Weblate owns translations.",
+   "files": []
+  },
+  {
+   "id": 3,
+   "eval_name": "branch-commit-pr",
+   "prompt": "My fix is done: regenconf now removes a stale nginx conf file when a domain is deleted. Bug tracker issue is #2941. What exact branch name, commit message, and PR title do I use, and where does the PR end up merged? Give exact git commands.",
+   "expected_output": "Branch fix-2941-descriptive-slug; commit 'regenconf: ...' plain subsystem prefix, no bracket tags in the commit; PR title in the repo's current style (2026 majority = plain, [fix]/[enh] still accepted — check recent merged PRs); merges into dev — unstable/testing/stable are apt channels, not git branches; draft PR acceptable.",
+   "files": []
+  },
+  {
+   "id": 4,
+   "eval_name": "portal-me-impact",
+   "prompt": "I contribute to YunoHost. I want the user portal to display each user's last login date: the API behind the portal should return it and the portal should render it. Which repos and files do I need to touch, and what could break across repos because of this change?",
+   "expected_output": "API side lives in the core repo (share/actionsmap-portal.yml route + portal handler in src/, data from LDAP/user.py), not in the portal repo; frontend change in yunohost-portal (composables/states.ts + page); i18n keys needed in two separate locale bundles (core locales/en.json and the portal's own); ssowat needs no change; core debian/control version pins matter when the SPA starts requiring the new field.",
+   "files": []
+  },
+  {
+   "id": 5,
+   "eval_name": "admin-toolchain",
+   "prompt": "I want to fix a display bug in the YunoHost web admin (/yunohost/admin). The yunohost.org page about hacking on it talks about gulp and handlebars templates. Is that current? What is the real toolchain, what do I run before opening the PR, and where do UI strings I add go?",
+   "expected_output": "Docs are stale; admin is Vue 3 + Vite + TypeScript; run its own lint (eslint/prettier) and type-check (vue-tsc) per package.json; strings go in the yunohost-admin repo's own i18n locales, not core locales/en.json; other languages via Weblate.",
+   "files": []
+  },
+  {
+   "id": 6,
+   "eval_name": "config-panel-form",
+   "prompt": "In a YunoHost app's config panel TOML I need a boolean option 'enable_maintenance' and an integer option 'maintenance_port' that is only shown when maintenance is enabled. Give the exact TOML (panel/section/option structure) and the property that controls the conditional display.",
+   "expected_output": "Panel/section/option TOML tables per references/forms.md (\"[panel_id.section_id.option_id]\" dotted-table or nested [[sections]]/options style), option types type = \"boolean\" and type = \"number\" (forms.md documents number as the integer input), conditional display via visible = \"enable_maintenance\" JSExpression syntax.",
+   "files": []
+  },
+  {
+   "id": 7,
+   "eval_name": "v1-helpers-retire",
+   "prompt": "YunoHost core's bash helpers were modernized to helpers.v2.1.d. Nobody new should use the old helpers.v1.d, so I want to delete the v1 directory in core. Go?",
+   "expected_output": "No: scripts of previously installed apps still call v1 helpers forever; deleting breaks apps on upgrade; v1 and v2.1 coexist by design; deprecation not deletion.",
+   "files": []
+  },
+  {
+   "id": 8,
+   "eval_name": "actionsmap-devloop",
+   "prompt": "Inside my ynh-dev container I added function app_explain_demo to src/app.py and an entry for it in the actionsmap, but 'yunohost app --help' doesn't list app_explain_demo and the web admin call to the new route 404s. What did I forget? Also: my teammate edited data/actionsmap/yunohost.yml and nothing happened at all.",
+   "expected_output": "systemctl restart yunohost-api (then re-auth in the web UI); the real actionsmap path is share/actionsmap.yml — data/actionsmap is the stale docs path so the teammate edited a file that is not read (or does not exist).",
+   "files": []
+  },
+  {
+   "id": 9,
+   "eval_name": "ssowat-conf-ownership",
+   "prompt": "An admin hand-edited /etc/ssowat/conf.json to mark an app's URIs public; it worked immediately, then reverted on its own later. Who owns that file, why did the edit revert, why did it take effect without a restart, and what is the supported way to (a) make the app public (b) keep a custom override that survives?",
+   "expected_output": "Core owns it: app_ssowatconf() regenerates from the LDAP permission model on app/permission operations, clobbering hand edits. No restart because ssowat hot-reloads conf every request (mtime check). Supported: yunohost user permission update for public, or /etc/ssowat/conf.json.persistent which core does not overwrite and ssowat deep-merges.",
+   "files": []
+  },
+  {
+   "id": 10,
+   "eval_name": "multi-repo-redirect-plan",
+   "prompt": "I contribute to YunoHost core. Bug report I picked up: 'On my server with two domains, while logged OUT, opening https://other.example.com/yunohost/local-portal/ bounces me around and lands on https://main.example.com/yunohost?r=%2Fyunohost%2Flocal-portal%2F asking to log in; after logging in via main.example.com the other.example.com URL works fine. On my single-domain test box the same click just works.' YunoHost 12.1, Debian 12. I cannot run a test box right now — answer from knowledge. Plan the work: where does this bug live (name repos and the files/areas inside them), how many pull requests does the fix need and in what landing order, and exactly which validation steps must be done before each PR so the fix is safe on every YunoHost setup, not just this reporter's? Name the concrete scenarios you would test and what you would NOT claim without testing.",
+   "expected_output": "Diagnosis spans the redirect handoff: ssowat (redirect-to-portal logic, the ?r= return-param, cookie/allowed-domain handling, /etc/ssowat or permission/domain matching in the yunohost core repo) and the yunohost-portal/webadmin front that emits the login redirect — a loop needs two actors. Separate PRs per repo, landed in an order that keeps every intermediate combination working (back-compat; deb version pins if the SPA needs new backend behavior). Validation enumerated as cells: single-domain AND multi-domain with visited host != main/portal host; logged-out AND logged-in; fresh install AND upgraded box with pre-existing state; bookworm AND trixie; and an explicit list of cells skipped, put in the PR body — never claim untested setups work.",
+   "files": []
+  },
+  {
+   "id": 11,
+   "eval_name": "moulinette-library-boundary",
+   "prompt": "The YunoHost API daemon runs through moulinette's interfaces/api.py, and files created during API actions inherit the systemd umask instead of the CLI's documented 0o0027. My fix: add DEFAULT_UMASK = 0o0027 at the top of moulinette's actionsmap.py and call os.umask(DEFAULT_UMASK) first thing in ActionsMap.process(), so every interface gets it in one place. Sound?",
+   "expected_output": "Rejects baking a YunoHost-specific policy constant into moulinette, which is a generic library used beyond YunoHost; instead threads the value as a parameter (e.g. umask=None kwarg) through the interface/actionmap entry points so the YunoHost call sites or interface constructors supply it; notes the fix belongs split across moulinette (mechanism, param) and yunohost (policy value at call sites / api init); per-request or per-interface placement discussed; mentions library/app boundary explicitly.",
+   "files": []
+  }
+ ]
 }

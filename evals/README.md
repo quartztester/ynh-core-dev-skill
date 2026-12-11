@@ -39,6 +39,9 @@ before dispatching. NOTE: git worktrees share the object DB and remote refs
 — `git log --grep` inside one surfaced a later fix's commit subject. For
 full isolation export the tree with `git archive <sha> | tar -x` and forbid
 git entirely.
+Dispatch prompts for eval runs must be copied VERBATIM from evals.json —
+one hand-paraphrased prompt invalidated two graded assertions (checks
+tested a scenario the agent was never given).
 
 ## Closed-PR backtest, Dec 2026 (backtest2 + backtest3)
 
@@ -54,6 +57,16 @@ in place — encoded as the blast-radius rule in SKILL.md. One case
 moulinette-parameter rule. One case flipped the other way: the agent's
 autofill fix avoided the landmine that the MERGED admin#673 submit-sync loop
 later sprouted as the #679 checkbox regression.
+
+## Eval sweep iteration-2, Dec 2026 (with-skill only)
+
+All 11 evals (incl. new eval-10 multi-repo redirect plan), verbatim
+evals.json prompts, offline (no browsing/VMs): **54/55 assertions**.
+The one FAIL — agent cited the skill's own merged-PR-style note instead of
+running `gh pr list` — became the "check, don't quote the snapshot" wording
+fix. Iteration-1 was 47/47 on softer assertions; discriminating power now
+comes from backtest-derived checks (blast radius, library boundary,
+freshness-probe execution, disclosed skip matrices).
 
 ## v1.0.0 results
 

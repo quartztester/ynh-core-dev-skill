@@ -256,6 +256,11 @@ For support-style questions ('what is this cron/log/file, how do I fix it'):
   none), and re-fetch the target branch — it may have moved and rewritten the
   code you patch. Squash so reviewers never watch you fix your own previous
   commit.
+- `git checkout --ours <file>` during a rebase conflict discards the replayed
+  commit's CLEAN hunks for that file too, not just the conflicted one (hit on
+  PR yunohost#13: a whole helper function vanished silently). After resolving
+  with --ours, diff the final tree against the pre-rebase tested state before
+  pushing.
 
 ## Config panels and form options
 
